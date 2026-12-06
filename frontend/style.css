@@ -217,15 +217,18 @@ a {
 }
 
 .header-inner {
-  /* The Log in button is pinned to the window's top-right corner, outside this
-     centered container. Reserve room for it only when the window is too narrow
-     for the container's side margins to hold it, so the tabs never run underneath. */
+  /* The header spans the whole window: the logo sits at the far left and the
+     Log in button is pinned to the far right, with room reserved for it so the
+     tabs never run underneath. */
   --login-reserve: 144px;
   display: flex;
   align-items: center;
   gap: 24px;
+  width: auto;
   min-height: var(--header-h);
-  padding-right: clamp(0px, calc(var(--login-reserve) - (100vw - 1280px) / 2), calc(var(--login-reserve) - 16px));
+  margin-inline: 0;
+  padding-left: 16px;
+  padding-right: var(--login-reserve);
 }
 
 .brand {
