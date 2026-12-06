@@ -110,8 +110,6 @@ function epochFromTle(line1) {
 // ==========================================================================
 // Geometry helpers
 // ==========================================================================
-const toRad = (deg) => (deg * Math.PI) / 180;
-const toDeg = (rad) => (rad * 180) / Math.PI;
 const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
 const norm = (a) => Math.sqrt(dot(a, a));
 
@@ -161,11 +159,6 @@ function sunElevation(observer, gmst, sun) {
   };
   return toDeg(Math.asin(dot(up, sun) / norm(up)));
 }
-
-const compass = (deg) =>
-  ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"][
-    Math.round((((deg % 360) + 360) % 360) / 22.5) % 16
-  ];
 
 function formatLatLon(lat, lon) {
   return `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}`;
@@ -404,10 +397,30 @@ async function selectSatellite(next, { initial = false } = {}) {
 // ==========================================================================
 // Starlink constellation (thousands of satellites, drawn on a canvas)
 // ==========================================================================
+// CelesTrak updates orbits every 2 hours and blocks clients that download the same
+// data more often, so keep the 1.7 MB file in the browser's cache for that long.
+const STARLINK_URL = "https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle";
+const STARLINK_CACHE = "nerdmap-starlink";
+
+async function starlinkText() {
+  const cache = window.caches ? await caches.open(STARLINK_CACHE).catch(() => null) : null;
+  const cached = await cache?.match(STARLINK_URL);
+  if (cached && Date.now() - Number(cached.headers.get("x-fetched-at")) < TLE_CACHE_MS) return cached.text();
+
+  try {
+    const res = await fetch(STARLINK_URL);
+    if (!res.ok) throw new Error(`CelesTrak HTTP ${res.status}`);
+    const text = await res.text();
+    cache?.put(STARLINK_URL, new Response(text, { headers: { "x-fetched-at": String(Date.now()) } }));
+    return text;
+  } catch (e) {
+    if (cached) return cached.text(); // stale beats nothing
+    throw e;
+  }
+}
+
 async function loadStarlink() {
-  const res = await fetch("https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle");
-  if (!res.ok) throw new Error(`CelesTrak HTTP ${res.status}`);
-  const lines = (await res.text()).split(/\r?\n/).map((l) => l.trim());
+  const lines = (await starlinkText()).split(/\r?\n/).map((l) => l.trim());
   const recs = [];
   for (let i = 0; i + 2 < lines.length; i++) {
     if (lines[i + 1]?.startsWith("1 ") && lines[i + 2]?.startsWith("2 ")) {

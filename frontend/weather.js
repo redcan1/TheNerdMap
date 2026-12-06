@@ -44,11 +44,6 @@ function describeWeather(code, isDay = 1) {
   return { label, icon: iconName };
 }
 
-function compassDirection(degrees) {
-  const points = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-  return points[Math.round(degrees / 45) % 8];
-}
-
 const deg = (value) => `${Math.round(value)}°`;
 
 // ==========================================================================
@@ -94,7 +89,7 @@ function renderCurrent(data) {
       </div>
       <div class="stat">
         <div class="stat-label">${icon("wind")}Wind</div>
-        <div class="stat-value">${Math.round(c.wind_speed_10m)}<span class="stat-unit">${UNIT.wind} ${compassDirection(c.wind_direction_10m)}</span></div>
+        <div class="stat-value">${Math.round(c.wind_speed_10m)}<span class="stat-unit">${UNIT.wind} ${compass(c.wind_direction_10m, 8)}</span></div>
         <div class="stat-note">Gusts ${Math.round(c.wind_gusts_10m)} ${UNIT.wind}</div>
       </div>
       <div class="stat">

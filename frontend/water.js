@@ -103,7 +103,7 @@ async function loadFloodGauges() {
   floodLayer?.remove();
   // Most serious last so they draw on top.
   floodLayer = L.layerGroup([...floodGauges].reverse().map((g) => (g.marker = gaugeMarker(g, 4 + floodLevel(g.status).rank * 1.5))));
-  if ($("toggleFloods")?.checked) floodLayer.addTo(map);
+  syncLayer("toggleFloods", floodLayer);
 
   renderFloodList();
   renderStats();
@@ -166,12 +166,8 @@ async function loadNearbyGauges(location) {
   floodLayer?.eachLayer((layer) => layer.bringToFront());
 
   const usable = gauges.filter((g) => g.units === "ft" && Number.isFinite(num(g.observed)) && !/out_of_service|obs_not_current/.test(g.status));
-  let best = null;
-  for (const g of usable) {
-    const miles = distanceMiles(location.latitude, location.longitude, g.lat, g.lon);
-    if (!best || miles < best.miles) best = { gauge: g, miles };
-  }
-  return best;
+  const best = nearest(usable, location, (g) => [g.lat, g.lon]);
+  return best && { gauge: best.item, miles: best.miles };
 }
 
 // ==========================================================================
@@ -307,12 +303,6 @@ function renderHydrograph({ detail, flow }, gauge) {
   );
 }
 
-function niceStep(raw) {
-  const pow = 10 ** Math.floor(Math.log10(raw || 1));
-  const n = raw / pow;
-  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow;
-}
-
 // ==========================================================================
 // Drought (US Drought Monitor)
 // ==========================================================================
@@ -343,10 +333,7 @@ async function loadDroughtMap() {
       if (level) layer.bindTooltip(`${level.code} · ${level.label}`, { sticky: true });
     },
   });
-  if ($("toggleDrought")?.checked) {
-    droughtLayer.addTo(map);
-    droughtLayer.bringToBack();
-  }
+  syncLayer("toggleDrought", droughtLayer, { back: true });
   setText("droughtNote", droughtRelease ? `Map released ${formatDate(droughtRelease)}. Updated every Thursday.` : "Updated every Thursday.");
 }
 
@@ -515,18 +502,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderStats();
   renderDrought();
 
-  $("toggleFloods")?.addEventListener("change", (e) => {
-    if (!floodLayer) return;
-    if (e.target.checked) floodLayer.addTo(map);
-    else floodLayer.remove();
-  });
-  $("toggleDrought")?.addEventListener("change", (e) => {
-    const card = $("droughtCard");
-    if (card) card.hidden = !e.target.checked;
-    if (!droughtLayer) return;
-    if (e.target.checked) droughtLayer.addTo(map).bringToBack();
-    else droughtLayer.remove();
-  });
+  bindLayerToggle("toggleFloods", () => floodLayer);
+  bindLayerToggle("toggleDrought", () => droughtLayer, { card: "droughtCard", back: true });
 
   setupLocationPanel(useLocation);
 

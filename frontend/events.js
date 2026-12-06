@@ -110,13 +110,8 @@ function renderMap() {
 }
 
 function nearestEvent(list) {
-  if (!userLocation) return null;
-  let best = null;
-  for (const e of list) {
-    const miles = distanceMiles(userLocation.latitude, userLocation.longitude, e.latestPoint[0], e.latestPoint[1]);
-    if (!best || miles < best.miles) best = { event: e, miles };
-  }
-  return best;
+  const best = nearest(list, userLocation, (e) => e.latestPoint);
+  return best && { event: best.item, miles: best.miles };
 }
 
 function renderStats() {

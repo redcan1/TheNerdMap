@@ -3,18 +3,19 @@
 // Strategy:
 //   - Site files (HTML/CSS/JS): network first, so a new deploy shows immediately;
 //     the cached copy is used offline.
-//   - Libraries and fonts (unpkg, cdnjs, Google Fonts): cache first (versioned URLs).
+//   - Fonts (Google Fonts): cache first. Libraries live in vendor/ with the site files.
 //   - Map tiles (Esri, RainViewer, NASA GIBS): cache first, capped in size.
 //   - Data APIs: network first; the last response is kept under a key without
-//     time-stamped parameters so it can still be found offline.
+//     time-stamped parameters so it can still be found offline (newest MAX_DATA kept).
 //
 // Bump VERSION when the list of site files changes.
 
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL_CACHE = `nerdmap-shell-${VERSION}`;
 const DATA_CACHE = `nerdmap-data-${VERSION}`;
 const TILE_CACHE = `nerdmap-tiles-${VERSION}`;
 const MAX_TILES = 800;
+const MAX_DATA = 150; // API responses kept for offline use (oldest dropped first)
 
 const PAGES = ["index.html", "severe.html", "wildfires.html", "seismic.html", "water.html", "air.html", "climate.html", "events.html", "aurora.html", "sky.html", "ocean.html", "iss.html", "about.html", "login.html"];
 const SHELL_FILES = [
@@ -40,14 +41,14 @@ const SHELL_FILES = [
   "icon-192.png",
   "icon-512.png",
   "manifest.webmanifest",
-  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
-  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/satellite.js/5.0.0/satellite.min.js",
-  "https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js",
+  "vendor/leaflet/leaflet.css",
+  "vendor/leaflet/leaflet.js",
+  "vendor/satellite.min.js",
+  "vendor/astronomy.browser.min.js",
 ];
 
 const TILE_HOSTS = ["server.arcgisonline.com", "tilecache.rainviewer.com", "gibs.earthdata.nasa.gov"];
-const STATIC_HOSTS = ["unpkg.com", "cdnjs.cloudflare.com", "cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
+const STATIC_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 // Query parameters that change on every request (times) and shouldn't split the offline cache.
 const VOLATILE_PARAMS = ["starttime", "begin_date", "end_date", "date", "range", "_"];
 
@@ -61,7 +62,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  const keep = new Set([SHELL_CACHE, DATA_CACHE, TILE_CACHE]);
+  const keep = new Set([SHELL_CACHE, DATA_CACHE, TILE_CACHE, "nerdmap-starlink"]); // Starlink: cached by iss.js itself
   event.waitUntil(
     caches
       .keys()
@@ -75,6 +76,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.protocol !== "http:" && url.protocol !== "https:") return; // e.g. browser-extension requests
+  if (url.hostname === "celestrak.org" && url.searchParams.has("GROUP")) return; // iss.js caches this 1.7 MB file itself
 
   if (url.origin === self.location.origin) {
     event.respondWith(networkFirst(request, SHELL_CACHE, { ignoreSearch: true }));
@@ -83,7 +85,7 @@ self.addEventListener("fetch", (event) => {
   } else if (STATIC_HOSTS.includes(url.hostname)) {
     event.respondWith(cacheFirst(request, SHELL_CACHE));
   } else {
-    event.respondWith(networkFirst(request, DATA_CACHE, { key: offlineKey(url) }));
+    event.respondWith(networkFirst(request, DATA_CACHE, { key: offlineKey(url), maxEntries: MAX_DATA }));
   }
 });
 
@@ -98,11 +100,18 @@ function offlineKey(url) {
   return key.toString();
 }
 
-async function networkFirst(request, cacheName, { key = request, ignoreSearch = false } = {}) {
+async function networkFirst(request, cacheName, { key = request, ignoreSearch = false, maxEntries = 0 } = {}) {
   const cache = await caches.open(cacheName);
   try {
     const response = await fetch(request);
-    if (response.ok) cache.put(key, response.clone());
+    if (response.ok) {
+      // Re-insert so the freshest entries sit last and trimming drops the stalest.
+      const copy = response.clone(); // before the page reads the body
+      cache
+        .delete(key)
+        .then(() => cache.put(key, copy))
+        .then(() => maxEntries && trimCache(cache, maxEntries));
+    }
     return response;
   } catch {
     const cached = await cache.match(key, { ignoreSearch });

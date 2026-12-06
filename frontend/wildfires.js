@@ -100,13 +100,8 @@ async function fetchAllPerimeters(where = "1=1") {
 // Rendering
 // ==========================================================================
 function nearestFire() {
-  if (!userLocation || fires.length === 0) return null;
-  let best = null;
-  for (const fire of fires) {
-    const miles = distanceMiles(userLocation.latitude, userLocation.longitude, fire.center.lat, fire.center.lng);
-    if (!best || miles < best.miles) best = { fire, miles };
-  }
-  return best;
+  const best = nearest(fires, userLocation, (f) => [f.center.lat, f.center.lng]);
+  return best && { fire: best.item, miles: best.miles };
 }
 
 function renderStats() {

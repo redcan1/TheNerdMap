@@ -306,7 +306,7 @@ async function loadTropical() {
 
     tropicalLayer?.remove();
     tropicalLayer = L.layerGroup([...cones, ...tracks, ...points]);
-    if ($("toggleTropical")?.checked) tropicalLayer.addTo(map);
+    syncLayer("toggleTropical", tropicalLayer);
 
     tropicalSummary = { count: names.size, names: [...names] };
     setText("tropicalNote", names.size ? `Active: ${[...names].join(", ")}.` : "No active tropical storms right now.");
@@ -354,10 +354,7 @@ async function loadOutlook() {
       }),
       onEachFeature: (f, layer) => layer.bindTooltip(escapeHtml(f.properties.label2 || f.properties.label || "Outlook"), { sticky: true }),
     });
-    if ($("toggleOutlook")?.checked) {
-      outlookLayer.addTo(map);
-      outlookLayer.bringToBack();
-    }
+    syncLayer("toggleOutlook", outlookLayer, { back: true });
 
     const top = features[features.length - 1]?.properties;
     const expire = spcTime(features[0]?.properties.expire);
@@ -463,19 +460,8 @@ document.addEventListener("DOMContentLoaded", () => {
     showMarine = e.target.checked;
     renderAlerts();
   });
-  $("toggleTropical")?.addEventListener("change", (e) => {
-    if (!tropicalLayer) return;
-    if (e.target.checked) tropicalLayer.addTo(map);
-    else tropicalLayer.remove();
-  });
-
-  $("toggleOutlook")?.addEventListener("change", (e) => {
-    const card = $("outlookCard");
-    if (card) card.hidden = !e.target.checked;
-    if (!outlookLayer) return;
-    if (e.target.checked) outlookLayer.addTo(map).bringToBack();
-    else outlookLayer.remove();
-  });
+  bindLayerToggle("toggleTropical", () => tropicalLayer);
+  bindLayerToggle("toggleOutlook", () => outlookLayer, { card: "outlookCard", back: true });
 
   loadAlerts();
   loadTropical();

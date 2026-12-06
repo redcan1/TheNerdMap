@@ -132,9 +132,7 @@ const signed = (v, digits = 1) => `${v >= 0 ? "+" : "−"}${formatNumber(Math.ab
 const mdLabel = (md) => new Date(Date.UTC(2001, Number(md.slice(0, 2)) - 1, Number(md.slice(3)))).toLocaleDateString(undefined, { month: "long", day: "numeric", timeZone: "UTC" });
 
 function niceTicks(lo, hi, count = 4) {
-  const raw = (hi - lo) / count || 1;
-  const pow = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 5, 10].map((m) => m * pow).find((s) => s >= raw);
+  const step = niceStep((hi - lo) / count || 1);
   const min = Math.floor(lo / step) * step;
   const max = Math.ceil(hi / step) * step;
   const ticks = [];

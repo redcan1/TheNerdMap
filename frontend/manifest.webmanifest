@@ -1,7 +1,7 @@
 {
   "name": "The Nerd Map",
   "short_name": "Nerd Map",
-  "description": "Live weather, severe alerts, wildfires, earthquakes, air quality, aurora, tides and the ISS on interactive maps.",
+  "description": "Live weather, severe alerts, wildfires, earthquakes and volcanoes, rivers and drought, air quality, climate, the aurora, the night sky, tides and satellites on interactive maps.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

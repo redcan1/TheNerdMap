@@ -14,9 +14,6 @@ let moonMarker = null;
 let utcOffsetSec = null; // the location's UTC offset (from Open-Meteo), seconds
 
 const A = () => window.Astronomy;
-const DAY_MS = 86400000;
-const toRad = (d) => (d * Math.PI) / 180;
-const toDeg = (r) => (r * 180) / Math.PI;
 
 // ==========================================================================
 // Time formatting in the chosen location's local time
@@ -45,11 +42,6 @@ function durationText(ms) {
   const minutes = Math.round(Math.abs(ms) / 60000);
   return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
-
-const compass = (deg) =>
-  ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"][
-    Math.round((((deg % 360) + 360) % 360) / 22.5) % 16
-  ];
 
 // ==========================================================================
 // Sun

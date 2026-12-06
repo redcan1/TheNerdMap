@@ -15,13 +15,13 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../frontend"
 
 EXT='target="_blank" rel="noopener"'
 
-# page FILE TITLE DESCRIPTION SCRIPTS(space-separated, after common.js) USES_LEAFLET  < body
+# page FILE TITLE DESCRIPTION SCRIPTS(space-separated, after common.js) USES_LEAFLET [EXTRA_HEAD]  < body
 page() {
-  local file=$1 title=$2 desc=$3 scripts=$4 leaflet=$5
+  local file=$1 title=$2 desc=$3 scripts=$4 leaflet=$5 extra_head=${6:-}
   local leaflet_tags="" script_tags=""
   if [ "$leaflet" = yes ]; then
-    leaflet_tags='  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    leaflet_tags='  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <script src="vendor/leaflet/leaflet.js" defer></script>
 '
   fi
   for s in $scripts; do script_tags+="  <script src=\"$s\" defer></script>
@@ -32,7 +32,7 @@ page() {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+${extra_head}  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$title · The Nerd Map</title>
   <meta name="description" content="$desc">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -53,7 +53,7 @@ ${script_tags}</head>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="The Nerd Map home">
-        <img src="thenerdmap.png" alt="The Nerd Map" width="122" height="52">
+        <img src="thenerdmap.png" alt="The Nerd Map" width="141" height="62">
       </a>
       <nav class="tabs" aria-label="Sections">
         <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
@@ -305,26 +305,6 @@ $LOCATION_PANEL
 EOF
 
 # --------------------------------------------------------------------------
-# Humidity
-# --------------------------------------------------------------------------
-# Humidity is now part of the Weather page; this stub keeps old links working.
-cat > humidity.html <<'EOF'
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Humidity · The Nerd Map</title>
-  <meta http-equiv="refresh" content="0; url=index.html">
-  <link rel="canonical" href="index.html">
-</head>
-<body>
-  <p>Humidity is now part of the <a href="index.html">Weather page</a>.</p>
-</body>
-</html>
-EOF
-
-# --------------------------------------------------------------------------
 # Severe weather
 # --------------------------------------------------------------------------
 page severe.html "Severe Weather" "Active National Weather Service warnings, watches and advisories across the US, plus tropical storms and hurricanes." "severe.js" yes <<EOF
@@ -541,7 +521,7 @@ EOF
 # --------------------------------------------------------------------------
 # ISS
 # --------------------------------------------------------------------------
-page iss.html "Satellite Tracker" "Where the ISS, Tiangong, Hubble and other satellites are right now, their orbits, when they pass over you, and the Starlink constellation." "https://cdnjs.cloudflare.com/ajax/libs/satellite.js/5.0.0/satellite.min.js iss.js" yes <<EOF
+page iss.html "Satellite Tracker" "Where the ISS, Tiangong, Hubble and other satellites are right now, their orbits, when they pass over you, and the Starlink constellation." "vendor/satellite.min.js iss.js" yes <<EOF
 $(head_block "Live, updated every second" "Satellite tracker" "Where the International Space Station and other satellites are right now, where they're heading, when you can see them pass over your location, and the whole Starlink constellation." "$(src https://celestrak.org/ CelesTrak)")
 
     <div id="issStats" class="kpis" aria-live="off">
@@ -810,7 +790,7 @@ EOF
 # --------------------------------------------------------------------------
 # Sky (sun, moon, planets, meteor showers)
 # --------------------------------------------------------------------------
-page sky.html "Sky" "Sunrise, sunset and twilight times, the moon phase, planets visible tonight, upcoming meteor showers and the day/night line." "charts.js https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js sky.js" yes <<EOF
+page sky.html "Sky" "Sunrise, sunset and twilight times, the moon phase, planets visible tonight, upcoming meteor showers and the day/night line." "charts.js vendor/astronomy.browser.min.js sky.js" yes <<EOF
 $(head_block "Computed live" "Sky" "Sunrise, sunset and twilight, the moon's phase, which planets you can see tonight, the next meteor showers, and where on Earth it's day and night right now." "$(src https://github.com/cosinekitty/astronomy "Astronomy Engine")$(src https://open-meteo.com/ Open-Meteo)")
 
     <div id="skyStats" class="kpis" aria-live="polite"></div>
@@ -894,6 +874,25 @@ page login.html "Log in" "Accounts for The Nerd Map are coming soon." "" no <<EO
         <h1 id="loginHeading">Log in</h1>
         <p class="lede">Feature to be implemented.</p>
         <p class="panel-sub">Accounts aren't available yet. Everything on The Nerd Map works without one; your location, saved places and units are kept in this browser.</p>
+        <a class="btn btn-primary" href="index.html">Back to the map</a>
+      </section>
+    </div>
+EOF
+
+# --------------------------------------------------------------------------
+# 404 (the host serves this for any missing URL)
+# --------------------------------------------------------------------------
+# A missing URL can be in a subfolder, so a <base> points every relative link at
+# the site root: the repository folder on github.io project sites, otherwise "/".
+BASE_SCRIPT='  <script>document.write('"'"'<base href="'"'"' + (location.hostname.endsWith(".github.io") ? "/" + location.pathname.split("/")[1] + "/" : "/") + '"'"'">'"'"');</script>
+'
+page 404.html "Page not found" "This page doesn't exist on The Nerd Map." "" no "$BASE_SCRIPT" <<EOF
+    <div class="narrow placeholder-page">
+      <section class="panel placeholder" aria-labelledby="notFoundHeading">
+        <div class="placeholder-icon"><svg data-icon="map"></svg></div>
+        <h1 id="notFoundHeading">Page not found</h1>
+        <p class="lede">This spot isn't on the map.</p>
+        <p class="panel-sub">The page you were looking for doesn't exist or has moved. Pick a tab above, or head back to the weather map.</p>
         <a class="btn btn-primary" href="index.html">Back to the map</a>
       </section>
     </div>

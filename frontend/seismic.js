@@ -10,7 +10,6 @@ let volcanoLayer = null;
 let volcanoes = []; // US volcanoes with their current alert level
 let tsunamiAlerts = [];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Depth classes (ordinal blue ramp: deeper = darker).
 const DEPTH_CLASSES = [
@@ -69,13 +68,8 @@ function quakePopup(q) {
 // Rendering
 // ==========================================================================
 function nearestQuake(quakes) {
-  if (!userLocation) return null;
-  let best = null;
-  for (const q of quakes) {
-    const miles = distanceMiles(userLocation.latitude, userLocation.longitude, q.lat, q.lon);
-    if (!best || miles < best.miles) best = { quake: q, miles };
-  }
-  return best;
+  const best = nearest(quakes, userLocation, (q) => [q.lat, q.lon]);
+  return best && { quake: best.item, miles: best.miles };
 }
 
 function renderMap(quakes) {
@@ -275,7 +269,7 @@ function renderVolcanoes() {
       return m;
     })
   );
-  if ($("toggleVolcanoes")?.checked) volcanoLayer.addTo(map);
+  syncLayer("toggleVolcanoes", volcanoLayer);
 }
 
 async function fetchTsunamiAlerts() {
@@ -329,7 +323,7 @@ function renderHazards() {
       const toggle = $("toggleVolcanoes");
       if (toggle && !toggle.checked) {
         toggle.checked = true;
-        volcanoLayer?.addTo(map);
+        syncLayer("toggleVolcanoes", volcanoLayer);
       }
       map.setView([v.lat, v.lon], 7);
       v.marker?.openPopup();
@@ -386,11 +380,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     render();
   });
 
-  $("toggleVolcanoes")?.addEventListener("change", (e) => {
-    if (!volcanoLayer) return;
-    if (e.target.checked) volcanoLayer.addTo(map);
-    else volcanoLayer.remove();
-  });
+  bindLayerToggle("toggleVolcanoes", () => volcanoLayer);
   loadHazards();
 
   try {

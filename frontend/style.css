@@ -92,12 +92,6 @@
   }
 
   /* The logo has a white background, so give it a light badge. */
-  .brand img {
-    padding: 3px 8px;
-    border-radius: 10px;
-    background: #fff;
-  }
-
   /* Leaflet's built-in UI is white; match the dark theme. */
   .leaflet-popup-content-wrapper,
   .leaflet-popup-tip,

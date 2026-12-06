@@ -39,12 +39,8 @@ async function loadStations() {
 }
 
 function nearestStation(lat, lon) {
-  let best = null;
-  for (const station of stations) {
-    const miles = distanceMiles(lat, lon, station.lat, station.lon);
-    if (!best || miles < best.miles) best = { station, miles };
-  }
-  return best;
+  const best = nearest(stations, { latitude: lat, longitude: lon }, (s) => [s.lat, s.lon]);
+  return best && { station: best.item, miles: best.miles };
 }
 
 const stationLabel = (s) => [s.name, s.state].filter(Boolean).join(", ");
@@ -235,7 +231,6 @@ async function fetchMarine(lat, lon) {
   return (await fetchMarineRaw(lat, lon)).current || {};
 }
 
-const compass = (deg) => (deg == null ? "" : ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(deg / 45) % 8]);
 
 function renderMarine() {
   const box = $("marineOut");
@@ -255,8 +250,8 @@ function renderMarine() {
 
   box.innerHTML = `
     <div class="stat-grid">
-      ${tile("Waves", "waves", fixed(c.wave_height), UNIT.height, c.wave_period != null ? `${fixed(c.wave_period, 0)} s period · from ${compass(c.wave_direction)}` : "")}
-      ${tile("Swell", "wind", fixed(c.swell_wave_height), UNIT.height, c.swell_wave_period != null ? `${fixed(c.swell_wave_period, 0)} s period · from ${compass(c.swell_wave_direction)}` : "")}
+      ${tile("Waves", "waves", fixed(c.wave_height), UNIT.height, c.wave_period != null ? `${fixed(c.wave_period, 0)} s period · from ${compass(c.wave_direction, 8)}` : "")}
+      ${tile("Swell", "wind", fixed(c.swell_wave_height), UNIT.height, c.swell_wave_period != null ? `${fixed(c.swell_wave_period, 0)} s period · from ${compass(c.swell_wave_direction, 8)}` : "")}
       ${tile("Sea temperature", "thermometer", c.sea_surface_temperature != null ? Math.round(c.sea_surface_temperature) : null, UNIT.temp)}
       ${tile("Updated", "clock", c.time ? formatClock(c.time) : null, "", "Local time")}
     </div>

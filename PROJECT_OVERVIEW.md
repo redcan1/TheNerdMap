@@ -12,7 +12,7 @@ The Nerd Map is a dependency-light, installable web app that turns more than twe
 - **Resilient async code.** Pages fetch several APIs in parallel, handle partial failures, refresh on a timer only while the tab is visible, and use a backup source for ISS data.
 
 ### Browser APIs and progressive web app
-- **Service worker (`sw.js`).** Site files are network-first with an offline fallback, map tiles are cache-first, and API responses are kept for offline use. Cache versioning is built in.
+- **Service worker (`sw.js`).** Site files are network-first with an offline fallback, map tiles are cache-first, and the newest 150 API responses are kept for offline use. Cache versioning is built in. The 1.7 MB Starlink orbit file is cached for 2 hours to respect CelesTrak's download limits.
 - **Web app manifest.** The site is installable with icons.
 - **Geolocation, Web Share and Clipboard.** These back the "Use my location" and Share buttons, with fallbacks where they are unavailable.
 
@@ -24,6 +24,7 @@ The Nerd Map is a dependency-light, installable web app that turns more than twe
 
 ### Tooling and deployment
 - **Template-driven page generation.** `tools/build_pages.sh` generates every HTML page from one template, so the header, navigation and footer stay consistent.
+- **Self-contained.** Leaflet, satellite.js and Astronomy Engine are copied into `frontend/vendor/`, so the site doesn't depend on outside script hosts. Shared helpers (nearest-item search, compass points, layer toggles, chart steps) live once in `common.js`.
 - **CI/CD.** A GitHub Actions workflow (`.github/workflows/pages.yml`) publishes the static site to GitHub Pages.
 - **Disciplined scope decisions.** The Traffic and Crime tabs were dropped because their sources require API keys, and flights and live lightning were left out because no free source allows browser access. The project is deliberately keyless and free to host.
 

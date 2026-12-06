@@ -141,9 +141,59 @@ function nowClock() {
   return new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 
+const DAY_MS = 86400000;
+const toRad = (deg) => (deg * Math.PI) / 180;
+const toDeg = (rad) => (rad * 180) / Math.PI;
+
+// Compass point for a bearing in degrees: 8 points (N, NE…) or 16 (N, NNE…).
+function compass(deg, points = 16) {
+  if (deg == null) return "";
+  const names16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+  const names = points === 8 ? names16.filter((_, i) => i % 2 === 0) : names16;
+  const step = 360 / names.length;
+  return names[Math.round((((deg % 360) + 360) % 360) / step) % names.length];
+}
+
+// A round chart-axis step (1, 2 or 5 × a power of ten) at least as big as `raw`.
+function niceStep(raw) {
+  const pow = 10 ** Math.floor(Math.log10(raw || 1));
+  const n = raw / pow;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow;
+}
+
+// The item closest to `location` ({ latitude, longitude }): { item, miles } or null.
+// `latLon(item)` returns the item's [lat, lon].
+function nearest(items, location, latLon) {
+  if (!location) return null;
+  let best = null;
+  for (const item of items) {
+    const [lat, lon] = latLon(item);
+    const miles = distanceMiles(location.latitude, location.longitude, lat, lon);
+    if (!best || miles < best.miles) best = { item, miles };
+  }
+  return best;
+}
+
+// Map layers switched by a checkbox. syncLayer() shows the layer if its box is
+// ticked (call it after rebuilding the layer); bindLayerToggle() wires the box up,
+// optionally showing a legend card only while the layer is on.
+function syncLayer(checkboxId, layer, { back = false } = {}) {
+  if (!layer || !activeMap) return;
+  if ($(checkboxId)?.checked) {
+    layer.addTo(activeMap);
+    if (back) layer.bringToBack?.();
+  } else layer.remove();
+}
+
+function bindLayerToggle(checkboxId, getLayer, { card, back = false } = {}) {
+  $(checkboxId)?.addEventListener("change", (e) => {
+    if (card && $(card)) $(card).hidden = !e.target.checked;
+    syncLayer(checkboxId, getLayer(), { back });
+  });
+}
+
 // Great-circle distance in miles.
 function distanceMiles(lat1, lon1, lat2, lon2) {
-  const toRad = (deg) => (deg * Math.PI) / 180;
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
@@ -236,7 +286,7 @@ function writeUrlState(updates) {
   if (params.has("lat") && params.has("lon") && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
     try {
       localStorage.setItem(
-        "user_location",
+        LOCATION_STORAGE_KEY,
         JSON.stringify({ latitude: lat, longitude: lon, name: params.get("name") || undefined, timestamp: new Date().toISOString() })
       );
     } catch {
