@@ -13,6 +13,8 @@ The Nerd Map is a dependency-light, installable web app that turns more than twe
 
 ### Browser APIs and progressive web app
 - **Service worker (`sw.js`).** Site files are network-first with an offline fallback, map tiles are cache-first, and the newest 150 API responses are kept for offline use. Cache versioning is built in. The 1.7 MB Starlink orbit file is cached for 2 hours to respect CelesTrak's download limits.
+- **Personalized notifications without a server.** Visitors choose which alerts they want (weather, severe weather, earthquakes, wildfires, air quality, river flooding, aurora, volcanoes) and set thresholds. The same check code runs in the page every 10 minutes and in the service worker through Chrome's periodic background sync, sharing settings and seen-alert state through IndexedDB. Alerts are deduplicated, capped per check and open the matching tab when clicked.
+- **Considerate permission prompts.** Location is requested on the first visit, but not again once blocked. Notification permission is asked only after about a minute of active use, tied to a click so Chrome shows it, and only once.
 - **Web app manifest.** The site is installable with icons.
 - **Geolocation, Web Share and Clipboard.** These back the "Use my location" and Share buttons, with fallbacks where they are unavailable.
 
@@ -71,6 +73,7 @@ This covers a mix of formats and protocols: plain JSON REST APIs, ArcGIS feature
 | Shared architecture and location handling | `frontend/common.js` |
 | Custom charting | `frontend/charts.js` |
 | Offline and caching strategy | `frontend/sw.js` |
+| Notifications | `frontend/notify-core.js`, `frontend/notify.js` |
 | Raster layers and animation | `frontend/weather.js` |
 | GIS polygon and track data | `frontend/severe.js`, `frontend/wildfires.js`, `frontend/water.js` |
 | Orbital computation | `frontend/iss.js` |
