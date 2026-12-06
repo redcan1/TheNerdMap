@@ -29,12 +29,15 @@
         <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
         <a class="tab" href="severe.html"><svg data-icon="alert"></svg><span>Severe Weather</span></a>
         <a class="tab" href="wildfires.html"><svg data-icon="flame"></svg><span>Wildfires</span></a>
-        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Seismic</span></a>
+        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Quakes &amp; Volcanoes</span></a>
+        <a class="tab" href="water.html"><svg data-icon="droplets"></svg><span>Water</span></a>
         <a class="tab" href="air.html"><svg data-icon="wind"></svg><span>Air</span></a>
+        <a class="tab" href="climate.html"><svg data-icon="thermometer"></svg><span>Climate</span></a>
         <a class="tab" href="events.html"><svg data-icon="map"></svg><span>Natural Events</span></a>
         <a class="tab" href="aurora.html"><svg data-icon="sun"></svg><span>Aurora</span></a>
+        <a class="tab" href="sky.html"><svg data-icon="moon"></svg><span>Sky</span></a>
         <a class="tab" href="ocean.html"><svg data-icon="waves"></svg><span>Ocean</span></a>
-        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>ISS</span></a>
+        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>Satellites</span></a>
         <a class="tab" href="about.html"><svg data-icon="info"></svg><span>About</span></a>
       </nav>
       <a class="btn btn-secondary login-btn" href="login.html"><svg data-icon="user"></svg><span>Log in</span></a>
@@ -55,15 +58,18 @@
         <section class="panel" aria-labelledby="exploreHeading">
           <div class="panel-head"><h2 id="exploreHeading">What you can explore</h2></div>
           <div class="feature-grid">
-          <a class="feature" href="index.html"><svg data-icon="cloud-sun"></svg><h3>Weather</h3><p>Conditions, 24-hour and 7-day forecasts, humidity, and radar, satellite and humidity map layers.</p></a>
+          <a class="feature" href="index.html"><svg data-icon="cloud-sun"></svg><h3>Weather</h3><p>Conditions, 24-hour and 7-day forecasts, humidity, snow, and radar, satellite, humidity and snow map layers.</p></a>
           <a class="feature" href="wildfires.html"><svg data-icon="flame"></svg><h3>Wildfires</h3><p>Active US fire perimeters with size, containment and distance from you.</p></a>
-          <a class="feature" href="seismic.html"><svg data-icon="activity"></svg><h3>Seismic</h3><p>M2.5+ earthquakes worldwide from the past day or week.</p></a>
-          <a class="feature" href="air.html"><svg data-icon="wind"></svg><h3>Air</h3><p>The US Air Quality Index, pollutant levels and a 24-hour AQI forecast.</p></a>
-          <a class="feature" href="severe.html"><svg data-icon="alert"></svg><h3>Severe Weather</h3><p>US warnings, watches and advisories, plus hurricane tracks and cones.</p></a>
+          <a class="feature" href="seismic.html"><svg data-icon="activity"></svg><h3>Quakes &amp; Volcanoes</h3><p>M2.5+ earthquakes worldwide, US volcano alert levels and tsunami alerts.</p></a>
+          <a class="feature" href="water.html"><svg data-icon="droplets"></svg><h3>Water</h3><p>River levels and flooding at US gauges, the river nearest you, and drought.</p></a>
+          <a class="feature" href="air.html"><svg data-icon="wind"></svg><h3>Air</h3><p>The US Air Quality Index, pollutant levels, a 24-hour AQI forecast and pollen.</p></a>
+          <a class="feature" href="climate.html"><svg data-icon="thermometer"></svg><h3>Climate</h3><p>Recent weather vs normal, records for today's date and the warming trend since 1950.</p></a>
+          <a class="feature" href="severe.html"><svg data-icon="alert"></svg><h3>Severe Weather</h3><p>US warnings, watches and advisories, hurricane tracks and today's thunderstorm outlook.</p></a>
           <a class="feature" href="events.html"><svg data-icon="map"></svg><h3>Natural Events</h3><p>Storms, wildfires, volcanoes, icebergs and more, worldwide.</p></a>
           <a class="feature" href="aurora.html"><svg data-icon="sun"></svg><h3>Aurora</h3><p>Where the northern lights may be visible, plus the Kp forecast.</p></a>
+          <a class="feature" href="sky.html"><svg data-icon="moon"></svg><h3>Sky</h3><p>Sun and twilight times, moon phase, planets tonight, meteor showers and the day/night line.</p></a>
           <a class="feature" href="ocean.html"><svg data-icon="waves"></svg><h3>Ocean</h3><p>Tide times from the nearest NOAA station, plus waves and sea temperature.</p></a>
-          <a class="feature" href="iss.html"><svg data-icon="satellite"></svg><h3>ISS</h3><p>Where the space station is now, and when it passes over you.</p></a>
+          <a class="feature" href="iss.html"><svg data-icon="satellite"></svg><h3>Satellites</h3><p>Where the ISS, Hubble and other satellites are now, when they pass over you, and Starlink.</p></a>
           </div>
         </section>
 
@@ -81,7 +87,7 @@
               <h3><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo Forecast API</a></h3>
               <p>An open-source weather API that blends forecast models from national weather services, including NOAA's GFS and HRRR in the US, ECMWF and Germany's DWD, into one consistent forecast. Data is licensed CC&nbsp;BY&nbsp;4.0.</p>
               <ul class="source-facts">
-                <li><strong>Used on:</strong> Weather</li>
+                <li><strong>Used on:</strong> Weather (including snow), Sky (cloud cover)</li>
                 <li><strong>Coverage:</strong> Worldwide</li>
                 <li><strong>Updates:</strong> Current conditions every 15 minutes; forecast models refresh hourly to every few hours</li>
               </ul>
@@ -91,10 +97,10 @@
             <div class="source-icon"><svg data-icon="wind"></svg></div>
             <div>
               <h3><a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">Open-Meteo Air Quality API</a></h3>
-              <p>Air-pollution forecasts from the Copernicus Atmosphere Monitoring Service (CAMS), the European Union's atmospheric monitoring program. The US AQI is calculated from the pollutant concentrations using EPA breakpoints.</p>
+              <p>Air-pollution and pollen forecasts from the Copernicus Atmosphere Monitoring Service (CAMS), the European Union's atmospheric monitoring program. The US AQI is calculated from the pollutant concentrations using EPA breakpoints.</p>
               <ul class="source-facts">
                 <li><strong>Used on:</strong> Air</li>
-                <li><strong>Coverage:</strong> Worldwide (about 45&nbsp;km grid; 11&nbsp;km in Europe)</li>
+                <li><strong>Coverage:</strong> Worldwide (about 45&nbsp;km grid; 11&nbsp;km in Europe). Pollen: Europe only</li>
                 <li><strong>Updates:</strong> Hourly values; forecasts refresh several times a day</li>
               </ul>
             </div>
@@ -223,11 +229,95 @@
             <div class="source-icon"><svg data-icon="satellite"></svg></div>
             <div>
               <h3><a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a></h3>
-              <p>The ISS's current orbital elements (a two-line element set). Position, ground track and passes are then computed in your browser with the open-source satellite.js library (SGP4). wheretheiss.at is used as a backup source.</p>
+              <p>Current orbital elements (two-line element sets) for the ISS, the other tracked satellites and the Starlink constellation. Positions, ground tracks and passes are then computed in your browser with the open-source satellite.js library (SGP4). wheretheiss.at is a backup source for the ISS.</p>
               <ul class="source-facts">
-                <li><strong>Used on:</strong> ISS</li>
+                <li><strong>Used on:</strong> Satellites</li>
                 <li><strong>Coverage:</strong> Worldwide</li>
-                <li><strong>Updates:</strong> Orbit data a few times a day; position every second</li>
+                <li><strong>Updates:</strong> Orbit data a few times a day; positions every second</li>
+              </ul>
+            </div>
+          </article>
+          <article class="source">
+            <div class="source-icon"><svg data-icon="droplets"></svg></div>
+            <div>
+              <h3><a href="https://water.noaa.gov/" target="_blank" rel="noopener">NOAA National Water Prediction Service</a></h3>
+              <p>Observed river levels and flood categories at about 13,000 NWS river gauges (from NOAA's river gauge map service), plus each gauge's flood stages, recent readings and official forecast from the NWPS API.</p>
+              <ul class="source-facts">
+                <li><strong>Used on:</strong> Water</li>
+                <li><strong>Coverage:</strong> United States</li>
+                <li><strong>Updates:</strong> Gauges report every 15–60 minutes; forecasts are issued once or more a day</li>
+              </ul>
+            </div>
+          </article>
+          <article class="source">
+            <div class="source-icon"><svg data-icon="sun"></svg></div>
+            <div>
+              <h3><a href="https://droughtmonitor.unl.edu/" target="_blank" rel="noopener">US Drought Monitor</a></h3>
+              <p>The weekly map of drought conditions produced by the National Drought Mitigation Center, USDA and NOAA, loaded from Esri's hosted copy of the official map.</p>
+              <ul class="source-facts">
+                <li><strong>Used on:</strong> Water</li>
+                <li><strong>Coverage:</strong> United States and territories</li>
+                <li><strong>Updates:</strong> Every Thursday</li>
+              </ul>
+            </div>
+          </article>
+          <article class="source">
+            <div class="source-icon"><svg data-icon="mountain"></svg></div>
+            <div>
+              <h3><a href="https://www.usgs.gov/programs/VHP" target="_blank" rel="noopener">USGS Volcano Hazards Program</a></h3>
+              <p>The location and current alert level (Normal, Advisory, Watch or Warning) of every US volcano, from the USGS volcano observatories.</p>
+              <ul class="source-facts">
+                <li><strong>Used on:</strong> Quakes &amp; Volcanoes</li>
+                <li><strong>Coverage:</strong> United States</li>
+                <li><strong>Updates:</strong> As observatories issue notices</li>
+              </ul>
+            </div>
+          </article>
+          <article class="source">
+            <div class="source-icon"><svg data-icon="waves"></svg></div>
+            <div>
+              <h3><a href="https://www.tsunami.gov/" target="_blank" rel="noopener">NWS Tsunami Warning Centers</a></h3>
+              <p>Active tsunami warnings, watches and advisories for US coasts, from the api.weather.gov alerts API.</p>
+              <ul class="source-facts">
+                <li><strong>Used on:</strong> Quakes &amp; Volcanoes</li>
+                <li><strong>Coverage:</strong> US coasts and territories</li>
+                <li><strong>Updates:</strong> Within minutes of an event</li>
+              </ul>
+            </div>
+          </article>
+          <article class="source">
+            <div class="source-icon"><svg data-icon="storm"></svg></div>
+            <div>
+              <h3><a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener">NOAA Storm Prediction Center</a></h3>
+              <p>Today's categorical convective outlook: where thunderstorms, and severe thunderstorms, are expected.</p>
+              <ul class="source-facts">
+                <li><strong>Used on:</strong> Severe Weather</li>
+                <li><strong>Coverage:</strong> Contiguous United States</li>
+                <li><strong>Updates:</strong> Several times a day</li>
+              </ul>
+            </div>
+          </article>
+          <article class="source">
+            <div class="source-icon"><svg data-icon="thermometer"></svg></div>
+            <div>
+              <h3><a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo Historical Weather API</a></h3>
+              <p>Daily highs, lows and precipitation since 1950 from the ECMWF ERA5 reanalysis. The 1991–2020 normals, records and trends are calculated in your browser.</p>
+              <ul class="source-facts">
+                <li><strong>Used on:</strong> Climate</li>
+                <li><strong>Coverage:</strong> Worldwide (about 25&nbsp;km grid)</li>
+                <li><strong>Updates:</strong> Daily, about 5 days behind</li>
+              </ul>
+            </div>
+          </article>
+          <article class="source">
+            <div class="source-icon"><svg data-icon="moon"></svg></div>
+            <div>
+              <h3><a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a></h3>
+              <p>An open-source astronomy library that computes sun, moon and planet positions, rise and set times, twilight and moon phases in your browser to within about an arcminute.</p>
+              <ul class="source-facts">
+                <li><strong>Used on:</strong> Sky</li>
+                <li><strong>Coverage:</strong> Worldwide</li>
+                <li><strong>Updates:</strong> Computed live</li>
               </ul>
             </div>
           </article>
@@ -290,7 +380,7 @@
 
         <div class="row row-2" style="margin-top:0">
           <div class="callout"><svg data-icon="shield"></svg><p><strong>Your location stays on your device.</strong> When you search for a city or share your location, it's saved in your browser so every page opens on the same place. Saved places and your °F/°C choice are stored the same way. Its coordinates are only sent to the services listed above, to fetch readings and map tiles, and they appear in the page address so you can share a link; anyone you send a link to sees that place. The Nerd Map has no accounts and no analytics.</p></div>
-          <div class="callout warning"><svg data-icon="alert"></svg><p><strong>Not for emergency use.</strong> Data can be delayed, incomplete or based on models. For warnings and safety decisions, rely on official sources such as <a href="https://www.weather.gov/" target="_blank" rel="noopener">weather.gov</a>, <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow</a>, <a href="https://inciweb.wildfire.gov/" target="_blank" rel="noopener">InciWeb</a> and the <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a>.</p></div>
+          <div class="callout warning"><svg data-icon="alert"></svg><p><strong>Not for emergency use.</strong> Data can be delayed, incomplete or based on models. For warnings and safety decisions, rely on official sources such as <a href="https://www.weather.gov/" target="_blank" rel="noopener">weather.gov</a>, <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow</a>, <a href="https://inciweb.wildfire.gov/" target="_blank" rel="noopener">InciWeb</a>, <a href="https://water.noaa.gov/" target="_blank" rel="noopener">water.noaa.gov</a> and the <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a>.</p></div>
         </div>
       </div>
     </div>
@@ -299,7 +389,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>The Nerd Map · Live environmental data from public sources</span>
-      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
+      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, US Drought Monitor, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
     </div>
   </footer>
 </body>

@@ -1,6 +1,6 @@
 # The Nerd Map
 
-A static website that shows live environmental data on interactive maps: weather, severe weather alerts, hurricanes, wildfires, earthquakes, air quality, natural events, the aurora, tides and the ISS.
+A static website that shows live environmental data on interactive maps: weather and snow, severe weather alerts and thunderstorm outlooks, hurricanes, wildfires, earthquakes, volcanoes and tsunamis, rivers, floods and drought, air quality and pollen, climate history, natural events, the aurora, the sun, moon and planets, tides, and satellites including the ISS and Starlink.
 
 For a summary of the skills and data this project demonstrates, see [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md).
 
@@ -22,16 +22,19 @@ For a summary of the skills and data this project demonstrates, see [PROJECT_OVE
 | --- | --- |
 | `style.css` | Design system shared by every page: tokens, layout, panels, stats, charts, map cards |
 | `common.js` | Shared helpers: icons, formatting, Esri basemaps, the location panel (city search, geolocation, saved location) |
-| `charts.js` | Small dependency-free SVG line and bar charts with hover tooltips |
-| `index.html` + `weather.js` | Current conditions, 24-hour outlook, 7-day forecast, humidity chart; radar and satellite (animated together) and regional humidity map layers |
-| `severe.html` + `severe.js` | NWS warnings, watches and advisories, local alert text, NHC storm tracks and cones |
+| `charts.js` | Small dependency-free SVG line and bar charts with hover tooltips, dashed reference lines, forecast sections and comparison series |
+| `index.html` + `weather.js` | Current conditions, 24-hour outlook, 7-day forecast, humidity chart, snow panel; radar and satellite (animated together) and regional humidity and snow-depth map layers |
+| `severe.html` + `severe.js` | NWS warnings, watches and advisories, local alert text, NHC storm tracks and cones, SPC Day 1 thunderstorm outlook |
 | `wildfires.html` + `wildfires.js` | Active US fire perimeters, largest fires, nearest fire |
-| `seismic.html` + `seismic.js` | M2.5+ earthquakes from the past day or week, strongest and nearest quakes |
-| `air.html` + `air.js` | US AQI, pollutant levels and a 24-hour AQI forecast |
+| `seismic.html` + `seismic.js` | Quakes & Volcanoes: M2.5+ earthquakes from the past day or week, US volcano alert levels, tsunami alerts |
+| `water.html` + `water.js` | Rivers, floods and drought: flooding US river gauges, nearest gauge with a 7-day hydrograph and forecast, US Drought Monitor map and status |
+| `air.html` + `air.js` | US AQI, pollutant levels, a 24-hour AQI forecast and a 4-day pollen forecast (Europe only) |
+| `climate.html` + `climate.js` | Last 60 days vs the 1991–2020 normal, records for today's date, annual temperature trend since 1950 |
 | `events.html` + `events.js` | NASA EONET natural events worldwide, with category filters and storm tracks |
 | `aurora.html` + `aurora.js` | NOAA OVATION aurora probability map, viewing chance and Kp index chart |
+| `sky.html` + `sky.js` | Sun and twilight times, moon phase, planets tonight, meteor showers, tonight's cloud cover, day/night map (astronomy-engine) |
 | `ocean.html` + `ocean.js` | Nearest NOAA tide station, upcoming tides, tide chart, waves/swell/sea temperature |
-| `iss.html` + `iss.js` | Live ISS position, ground track, footprint and passes over you (computed in the browser with satellite.js) |
+| `iss.html` + `iss.js` | Satellites: live position, ground track, footprint and passes over you for the ISS and six other satellites, plus an optional Starlink constellation layer (computed in the browser with satellite.js) |
 | `login.html` | Placeholder for a future login (says "Feature to be implemented"); linked from the header's Log in button |
 | `about.html` | What the site is and where every piece of data comes from |
 
@@ -41,21 +44,27 @@ The location a visitor picks is saved in `localStorage`, so every page opens on 
 
 All sources are free and need no API key. See `about.html` for details.
 
-- **Open-Meteo**: forecast, air quality and geocoding APIs
+- **Open-Meteo**: forecast (including snow and cloud cover), air quality and pollen, historical (ERA5, since 1950) and geocoding APIs
 - **RainViewer**: precipitation radar tiles (free tiles stop at zoom 7, so they're scaled up beyond that)
 - **NASA GIBS**: GOES-East GeoColor satellite imagery (the newest frame is looked up via DescribeDomains)
 - **National Weather Service**: alert shapes from NOAA's watch/warning map service; local alert text from api.weather.gov
 - **National Hurricane Center**: storm forecast points, track and cone from NOAA's tropical map service (one `identify` request covers all 15 storm slots)
+- **NOAA Storm Prediction Center**: Day 1 categorical convective outlook
+- **NOAA National Water Prediction Service**: river gauge flood status (map service) and gauge stages and forecasts (NWPS API)
+- **US Drought Monitor**: weekly drought map, from Esri's hosted copy (simplified on the server)
+- **USGS Volcano Hazards Program**: US volcanoes and their alert levels
+- **NWS tsunami alerts**: from api.weather.gov
+- **Astronomy Engine 2.1.19** (from jsDelivr): sun, moon and planet positions and events, computed in the browser
 - **NASA EONET**: open natural events (storms, wildfires, volcanoes, sea ice…)
 - **NOAA SWPC**: OVATION aurora forecast grid and planetary Kp index (observed + forecast)
 - **NOAA Tides & Currents**: tide stations and predictions (station list cached in the browser for a week)
 - **Open-Meteo Marine**: waves, swell and sea surface temperature
-- **CelesTrak** (backup: wheretheiss.at): ISS orbital elements; positions and passes computed with satellite.js 5.0.0 from cdnjs
+- **CelesTrak** (backup for the ISS: wheretheiss.at): orbital elements for the tracked satellites and the Starlink group; positions and passes computed with satellite.js 5.0.0 from cdnjs
 - **NIFC WFIGS**: current interagency fire perimeters
 - **USGS**: FDSN earthquake event service
 - **Esri ArcGIS Online**: Light Gray Canvas and World Street Map basemaps
 - **Leaflet 1.9.4** (from unpkg) and the **Inter** font (from Google Fonts)
 
-The Traffic and Crime tabs were removed. Traffic APIs (TomTom, HERE and others) and the FBI Crime Data API all require an API key.
+The Traffic and Crime tabs were removed. Traffic APIs (TomTom, HERE and others) and the FBI Crime Data API all require an API key. Flights and live lightning were left out for the same reason: free flight-tracking APIs (OpenSky, ADSB.lol, adsb.fi) block requests from other websites, and there is no free, keyless live lightning feed a browser can use.
 
 `humidity.html` is a redirect stub: the Humidity page was merged into the Weather page, and the stub keeps old links working.

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Climate · The Nerd Map</title>
+  <meta name="description" content="How recent weather compares with the 1991–2020 normal, record highs and lows for today's date, and the long-term warming trend anywhere on Earth.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#134b70" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e141c" media="(prefers-color-scheme: dark)">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+
+  <script src="common.js" defer></script>
+  <script src="charts.js" defer></script>
+  <script src="climate.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="The Nerd Map home">
+        <img src="thenerdmap.png" alt="The Nerd Map" width="122" height="52">
+      </a>
+      <nav class="tabs" aria-label="Sections">
+        <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
+        <a class="tab" href="severe.html"><svg data-icon="alert"></svg><span>Severe Weather</span></a>
+        <a class="tab" href="wildfires.html"><svg data-icon="flame"></svg><span>Wildfires</span></a>
+        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Quakes &amp; Volcanoes</span></a>
+        <a class="tab" href="water.html"><svg data-icon="droplets"></svg><span>Water</span></a>
+        <a class="tab" href="air.html"><svg data-icon="wind"></svg><span>Air</span></a>
+        <a class="tab" href="climate.html"><svg data-icon="thermometer"></svg><span>Climate</span></a>
+        <a class="tab" href="events.html"><svg data-icon="map"></svg><span>Natural Events</span></a>
+        <a class="tab" href="aurora.html"><svg data-icon="sun"></svg><span>Aurora</span></a>
+        <a class="tab" href="sky.html"><svg data-icon="moon"></svg><span>Sky</span></a>
+        <a class="tab" href="ocean.html"><svg data-icon="waves"></svg><span>Ocean</span></a>
+        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>Satellites</span></a>
+        <a class="tab" href="about.html"><svg data-icon="info"></svg><span>About</span></a>
+      </nav>
+      <a class="btn btn-secondary login-btn" href="login.html"><svg data-icon="user"></svg><span>Log in</span></a>
+    </div>
+  </header>
+
+  <main id="main" class="container page" tabindex="-1">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow"><span class="live-dot"></span>Updated daily</p>
+        <h1>Climate</h1>
+        <p class="lede">How the last few weeks compare with the 1991–2020 normal, the records for today's date, and how average temperatures have changed since 1950, for anywhere on Earth.</p>
+      </div>
+      <div class="page-head-side">
+        <div class="units-toggle" role="group" aria-label="Units">
+          <button type="button" data-units="imperial" aria-label="Fahrenheit and imperial units">°F</button>
+          <button type="button" data-units="metric" aria-label="Celsius and metric units">°C</button>
+        </div>
+        <div class="sources">Data from <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo Historical (ERA5)</a></div>
+      </div>
+    </div>
+
+    <div id="climateStats" class="kpis" aria-live="polite">
+      <div class="stat"><div class="stat-label">Last 30 days</div><div class="stat-value">—</div><div class="stat-note">Set a location to see</div></div>
+      <div class="stat"><div class="stat-label">Precipitation, 30 days</div><div class="stat-value">—</div><div class="stat-note">Set a location to see</div></div>
+      <div class="stat"><div class="stat-label">Record high today</div><div class="stat-value">—</div><div class="stat-note">Set a location to see</div></div>
+      <div class="stat"><div class="stat-label">Record low today</div><div class="stat-value">—</div><div class="stat-note">Set a location to see</div></div>
+    </div>
+
+    <div class="row row-2" style="margin-top:0">
+        <section class="panel" aria-labelledby="locHeading">
+          <div class="panel-head"><h2 id="locHeading">Location</h2></div>
+          <div class="search-field">
+            <svg data-icon="search"></svg>
+            <input id="cityInput" type="search" placeholder="Search for a city" autocomplete="off" aria-label="Search for a city">
+            <button id="btnCitySearch" class="btn btn-primary" type="button">Search</button>
+          </div>
+          <div id="cityResults" class="results" aria-live="polite"></div>
+          <div class="divider">or</div>
+          <button id="btnLocation" class="btn btn-secondary btn-block" type="button"><svg data-icon="navigation"></svg>Use my current location</button>
+          <div id="locCard" class="loc-card is-empty">
+            <svg data-icon="map-pin"></svg>
+            <div>
+              <div id="locName" class="loc-name">No location selected</div>
+              <div id="locResult" class="loc-meta">Search for a city or use your current location.</div>
+            </div>
+          </div>
+          <div class="loc-actions">
+            <button id="btnSavePlace" class="btn btn-ghost" type="button" aria-pressed="false" hidden><svg data-icon="star"></svg><span>Save place</span></button>
+            <button id="btnShare" class="btn btn-ghost" type="button" hidden><svg data-icon="share"></svg><span>Share</span></button>
+          </div>
+          <p id="locStatus" class="status" role="status" hidden></p>
+          <div id="savedPlaces" class="saved-places" hidden></div>
+        </section>
+      <section class="panel" aria-labelledby="historyHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="historyHeading">This date in history</h2>
+            <p id="historySub" class="panel-sub">Records for today's date</p>
+          </div>
+        </div>
+        <p id="climatePlace" class="visually-hidden" aria-live="polite"></p>
+        <div id="historyOut"><div class="empty"><svg data-icon="clock"></svg><p>Choose a location to see its records for today's date.</p></div></div>
+      </section>
+    </div>
+
+    <div class="row">
+      <section class="panel" aria-labelledby="recentHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="recentHeading">Last 60 days vs normal</h2>
+            <p id="recentSub" class="panel-sub">Daily high (solid) against the 1991–2020 normal high (dashed)</p>
+          </div>
+        </div>
+        <div id="recentChart"><div class="empty"><svg data-icon="thermometer"></svg><p>The comparison appears once you pick a location.</p></div></div>
+      </section>
+    </div>
+
+    <div class="row">
+      <section class="panel" aria-labelledby="trendHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="trendHeading">Long-term trend</h2>
+            <p id="trendSub" class="panel-sub">Average temperature each year since 1950</p>
+          </div>
+        </div>
+        <div id="trendChart"><div class="empty"><svg data-icon="thermometer"></svg><p>The trend appears once you pick a location.</p></div></div>
+      </section>
+    </div>
+    <p class="updated">Values come from the ERA5 reanalysis (about 25&nbsp;km grid), a model rebuild of past weather, so they can differ from a local weather station's official records.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>The Nerd Map · Live environmental data from public sources</span>
+      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, US Drought Monitor, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
+    </div>
+  </footer>
+</body>
+</html>

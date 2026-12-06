@@ -3,6 +3,7 @@
 let map;
 let alertsLayer = null;
 let tropicalLayer = null;
+let outlookLayer = null;
 let userMarker = null;
 let alertFeatures = []; // every active watch/warning/advisory zone (GeoJSON features)
 let showMarine = false;
@@ -10,6 +11,8 @@ let showMarine = false;
 // NOAA map services (both allow browser access).
 const WWA_URL = "https://mapservices.weather.noaa.gov/eventdriven/rest/services/WWA/watch_warn_adv/MapServer/1/query";
 const TROPICAL_URL = "https://mapservices.weather.noaa.gov/tropical/rest/services/tropical/NHC_tropical_weather/MapServer";
+// Storm Prediction Center Day 1 categorical convective outlook (thunderstorm and severe-storm risk).
+const OUTLOOK_URL = "https://mapservices.weather.noaa.gov/vector/rest/services/outlooks/SPC_wx_outlks/MapServer/1/query";
 
 // NWS significance levels (shared with the nav badge in common.js). Always shown with a label.
 const LEVELS = ALERT_LEVELS;
@@ -316,6 +319,67 @@ async function loadTropical() {
 }
 
 // ==========================================================================
+// SPC Day 1 thunderstorm outlook (where lightning and severe storms are expected today)
+// ==========================================================================
+// "valid"/"expire" look like 202612062000 (UTC).
+function spcTime(stamp) {
+  const m = String(stamp || "").match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/);
+  if (!m) return null;
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]));
+}
+
+async function loadOutlook() {
+  const params = new URLSearchParams({
+    where: "1=1",
+    outFields: "dn,label,label2,fill,stroke,valid,expire",
+    maxAllowableOffset: "0.02",
+    geometryPrecision: "3",
+    outSR: "4326",
+    f: "geojson",
+  });
+  try {
+    const res = await fetch(`${OUTLOOK_URL}?${params}`);
+    if (!res.ok) throw new Error(`SPC HTTP ${res.status}`);
+    const data = await res.json();
+    // Lowest risk first so higher-risk areas draw on top.
+    const features = (data.features || []).sort((a, b) => (a.properties.dn || 0) - (b.properties.dn || 0));
+
+    outlookLayer?.remove();
+    outlookLayer = L.geoJSON(features, {
+      style: (f) => ({
+        color: f.properties.stroke || "#55bb55",
+        weight: 1,
+        fillColor: f.properties.fill || "#c1e9c1",
+        fillOpacity: 0.35,
+      }),
+      onEachFeature: (f, layer) => layer.bindTooltip(escapeHtml(f.properties.label2 || f.properties.label || "Outlook"), { sticky: true }),
+    });
+    if ($("toggleOutlook")?.checked) {
+      outlookLayer.addTo(map);
+      outlookLayer.bringToBack();
+    }
+
+    const top = features[features.length - 1]?.properties;
+    const expire = spcTime(features[0]?.properties.expire);
+    setHtml(
+      "outlookLegend",
+      features
+        .map((f) => `<div class="legend-row"><span class="swatch" style="background:${escapeHtml(f.properties.fill)}"></span>${escapeHtml(f.properties.label2)}</div>`)
+        .join("") || `<p class="map-card-note">No thunderstorms expected in the US today.</p>`
+    );
+    setText(
+      "outlookNote",
+      top
+        ? `Highest today: ${top.label2}.${expire ? ` Valid until ${expire.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}.` : ""}`
+        : "No thunderstorm areas in today's outlook."
+    );
+  } catch (e) {
+    console.error("SPC outlook unavailable:", e);
+    setText("outlookNote", "The thunderstorm outlook is unavailable right now.");
+  }
+}
+
+// ==========================================================================
 // Alerts for the chosen location (api.weather.gov, US only)
 // ==========================================================================
 async function loadLocalAlerts(location) {
@@ -405,12 +469,21 @@ document.addEventListener("DOMContentLoaded", () => {
     else tropicalLayer.remove();
   });
 
+  $("toggleOutlook")?.addEventListener("change", (e) => {
+    const card = $("outlookCard");
+    if (card) card.hidden = !e.target.checked;
+    if (!outlookLayer) return;
+    if (e.target.checked) outlookLayer.addTo(map).bringToBack();
+    else outlookLayer.remove();
+  });
+
   loadAlerts();
   loadTropical();
+  loadOutlook();
 
   // Auto-refresh alerts, storms and local alerts every 5 minutes.
   autoRefresh(async () => {
-    await Promise.all([loadAlerts(), loadTropical()]);
+    await Promise.all([loadAlerts(), loadTropical(), loadOutlook()]);
     if (currentLocation) await loadLocalAlerts(currentLocation);
   }, 5);
 });

@@ -1,7 +1,9 @@
-// iss.js — ISS tracker. Requires common.js and satellite.js (SGP4 orbit propagation).
+// iss.js — Satellite tracker (the ISS by default). Requires common.js and
+// satellite.js (SGP4 orbit propagation).
 //
-// The orbit (a TLE from CelesTrak) is fetched once; position, ground track and
-// passes are then computed in the browser, so there's no polling of an API.
+// Each satellite's orbit (a TLE from CelesTrak) is fetched once; position, ground
+// track and passes are then computed in the browser, so there's no polling of an
+// API. The optional Starlink layer propagates the whole constellation the same way.
 
 let map;
 let satrec = null;
@@ -13,14 +15,38 @@ let userMarker = null;
 let userLocation = null;
 let follow = true;
 let lastTrackAt = 0;
+let sat = null; // the selected entry of SATELLITES
+let starlink = { recs: null, layer: null, timer: null, loading: false };
 
 const EARTH_RADIUS_KM = 6371;
 const MIN_PASS_ELEVATION = 10; // degrees above the horizon
 
+// Satellites you can pick. All are in low Earth orbit, so they pass overhead.
+const SATELLITES = [
+  { id: "iss", catnr: 25544, name: "International Space Station", short: "ISS", about: "Crewed lab, about the size of a football field" },
+  { id: "tiangong", catnr: 48274, name: "Tiangong space station", short: "Tiangong", about: "China's crewed space station" },
+  { id: "hubble", catnr: 20580, name: "Hubble Space Telescope", short: "Hubble", about: "Optical space telescope, launched 1990" },
+  { id: "noaa20", catnr: 43013, name: "NOAA-20 weather satellite", short: "NOAA-20", about: "Polar-orbiting weather satellite" },
+  { id: "landsat9", catnr: 49260, name: "Landsat 9", short: "Landsat 9", about: "Earth-imaging satellite (NASA/USGS)" },
+  { id: "terra", catnr: 25994, name: "Terra", short: "Terra", about: "NASA Earth-observing satellite" },
+  { id: "aqua", catnr: 27424, name: "Aqua", short: "Aqua", about: "NASA Earth-observing satellite (water cycle)" },
+];
+const SAT_STORAGE_KEY = "satellite";
+
+function pickInitialSatellite() {
+  const fromUrl = new URLSearchParams(window.location.search).get("sat");
+  let saved = null;
+  try {
+    saved = localStorage.getItem(SAT_STORAGE_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  return SATELLITES.find((x) => x.id === fromUrl) || SATELLITES.find((x) => x.id === saved) || SATELLITES[0];
+}
+
 // ==========================================================================
 // Orbit data
 // ==========================================================================
-const TLE_CACHE_KEY = "iss_tle";
 const TLE_CACHE_MS = 2 * 60 * 60 * 1000;
 
 function useTle(line1, line2) {
@@ -29,6 +55,7 @@ function useTle(line1, line2) {
 }
 
 async function loadTle({ fresh = false } = {}) {
+  const TLE_CACHE_KEY = sat.catnr === 25544 ? "iss_tle" : `tle_${sat.catnr}`;
   if (!fresh) {
     try {
       const cached = JSON.parse(localStorage.getItem(TLE_CACHE_KEY));
@@ -40,12 +67,13 @@ async function loadTle({ fresh = false } = {}) {
 
   const sources = [
     async () => {
-      const res = await fetch("https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=tle");
+      const res = await fetch(`https://celestrak.org/NORAD/elements/gp.php?CATNR=${sat.catnr}&FORMAT=tle`);
       if (!res.ok) throw new Error(`CelesTrak HTTP ${res.status}`);
       const lines = (await res.text()).trim().split(/\r?\n/).map((l) => l.trim());
       return [lines[lines.length - 2], lines[lines.length - 1]];
     },
     async () => {
+      if (sat.catnr !== 25544) throw new Error("no backup source for this satellite");
       const res = await fetch("https://api.wheretheiss.at/v1/satellites/25544/tles");
       if (!res.ok) throw new Error(`wheretheiss HTTP ${res.status}`);
       const data = await res.json();
@@ -112,7 +140,7 @@ function sunDirection(date) {
   return { x: Math.cos(lambda), y: Math.cos(epsilon) * Math.sin(lambda), z: Math.sin(epsilon) * Math.sin(lambda) };
 }
 
-// Is the ISS in sunlight? (cylindrical Earth-shadow model)
+// Is the satellite in sunlight? (cylindrical Earth-shadow model)
 function isSunlit(eci, sun) {
   const along = dot(eci, sun);
   if (along > 0) return true;
@@ -189,7 +217,7 @@ function renderPasses() {
   const box = $("passList");
   if (!box) return;
   if (!userLocation) {
-    box.innerHTML = emptyState("map-pin", "Choose a location to see when the ISS passes over.");
+    box.innerHTML = emptyState("map-pin", `Choose a location to see when ${sat.short === "ISS" ? "the ISS" : sat.short} passes over.`);
     return;
   }
 
@@ -217,7 +245,7 @@ function renderPasses() {
       </div></li>`;
     })
     .join("")}</ol>
-    <p class="updated">Badge shows the highest point in the sky. “Visible” means the ISS is sunlit while your sky is dark: look for a bright, steady, fast-moving star.</p>`;
+    <p class="updated">Badge shows the highest point in the sky. “Visible” means ${sat.short === "ISS" ? "the ISS" : sat.short} is sunlit while your sky is dark: look for a steady, fast-moving star${sat.id === "iss" || sat.id === "tiangong" ? "" : " (smaller satellites can be faint; binoculars help)"}.</p>`;
 }
 
 // ==========================================================================
@@ -271,7 +299,7 @@ function renderStats(passes = lastStats.passes) {
     <div class="stat">
       <div class="stat-label">${icon("wind")}Speed</div>
       <div class="stat-value">${s ? formatNumber(kmToDisplay(s.speedKms * 3600)) : "—"}${s ? `<span class="stat-unit">${UNIT.speed}</span>` : ""}</div>
-      <div class="stat-note">${s ? "One orbit every ~93 minutes" : "—"}</div>
+      <div class="stat-note">${s ? `One orbit every ~${Math.round((2 * Math.PI) / satrec.no)} minutes` : "—"}</div>
     </div>
     <div class="stat">
       <div class="stat-label">${icon("map-pin")}Position</div>
@@ -306,7 +334,7 @@ function updatePosition() {
     issMarker = L.marker(latLng, {
       icon: L.divIcon({ className: "iss-icon", html: icon("satellite"), iconSize: [34, 34], iconAnchor: [17, 17] }),
       zIndexOffset: 1000,
-      title: "International Space Station",
+      title: sat.name,
     }).addTo(map);
     footprint = L.circle(latLng, { radius: 0, color: "#c0612a", weight: 1, fillColor: "#c0612a", fillOpacity: 0.08 }).addTo(map);
   }
@@ -317,6 +345,130 @@ function updatePosition() {
   if (follow) map.panTo(latLng, { animate: false });
   if (Date.now() - lastTrackAt > 60000) renderTrack();
   renderStats();
+}
+
+// ==========================================================================
+// Choosing a satellite
+// ==========================================================================
+function satLabel() {
+  return sat.short === "ISS" ? "the ISS" : sat.short;
+}
+
+function applySatelliteText() {
+  setText("followLabel", `Follow ${satLabel()}`);
+  setText("seeLabel", `Can see ${satLabel()} now`);
+  setText("satAbout", sat.about);
+}
+
+async function selectSatellite(next, { initial = false } = {}) {
+  sat = next;
+  try {
+    localStorage.setItem(SAT_STORAGE_KEY, sat.id);
+  } catch {
+    /* storage blocked */
+  }
+  writeUrlState({ sat: sat.id === "iss" ? null : sat.id });
+  applySatelliteText();
+
+  satrec = null;
+  issMarker?.remove();
+  footprint?.remove();
+  trackLayer?.remove();
+  issMarker = footprint = trackLayer = null;
+  renderStats(null);
+  setText("issNote", "Loading orbit data…");
+  if (userLocation) setHtml("passList", emptyState("clock", "Computing passes…"));
+
+  try {
+    await loadTle();
+    if (sat !== next) return; // changed again while loading
+    setText(
+      "issNote",
+      `Orbit data from ${tleEpoch.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} · position computed live in your browser`
+    );
+    renderTrack();
+    if (!initial) {
+      follow = true;
+      const toggle = $("toggleFollow");
+      if (toggle) toggle.checked = true;
+    }
+    updatePosition();
+    renderPasses();
+  } catch (e) {
+    console.error(e);
+    setText("issNote", `Couldn't load the orbit of ${sat.name} (${e.message}).`);
+    setHtml("passList", emptyState("alert", "Orbit data is unavailable right now."));
+  }
+}
+
+// ==========================================================================
+// Starlink constellation (thousands of satellites, drawn on a canvas)
+// ==========================================================================
+async function loadStarlink() {
+  const res = await fetch("https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle");
+  if (!res.ok) throw new Error(`CelesTrak HTTP ${res.status}`);
+  const lines = (await res.text()).split(/\r?\n/).map((l) => l.trim());
+  const recs = [];
+  for (let i = 0; i + 2 < lines.length; i++) {
+    if (lines[i + 1]?.startsWith("1 ") && lines[i + 2]?.startsWith("2 ")) {
+      try {
+        recs.push({ name: lines[i], rec: satellite.twoline2satrec(lines[i + 1], lines[i + 2]) });
+      } catch {
+        /* skip a malformed element set */
+      }
+      i += 2;
+    }
+  }
+  return recs;
+}
+
+function drawStarlink() {
+  if (!starlink.recs) return;
+  const date = new Date();
+  const gmst = satellite.gstime(date);
+  const renderer = starlink.renderer || (starlink.renderer = L.canvas({ padding: 0.2 }));
+  const points = [];
+  for (const { rec } of starlink.recs) {
+    const pv = satellite.propagate(rec, date);
+    if (!pv.position) continue;
+    const geo = satellite.eciToGeodetic(pv.position, gmst);
+    points.push([satellite.degreesLat(geo.latitude), satellite.degreesLong(geo.longitude)]);
+  }
+  starlink.layer?.remove();
+  starlink.layer = L.layerGroup(
+    points.map((p) =>
+      L.circleMarker(p, { renderer, radius: 1.6, stroke: false, fillColor: "#6a4fd1", fillOpacity: 0.75, interactive: false })
+    )
+  ).addTo(map);
+  setText("starlinkNote", `${formatNumber(points.length)} Starlink satellites · positions every 10 s`);
+}
+
+async function setStarlink(on) {
+  clearInterval(starlink.timer);
+  starlink.timer = null;
+  if (!on) {
+    starlink.layer?.remove();
+    starlink.layer = null;
+    setText("starlinkNote", "");
+    return;
+  }
+  if (!starlink.recs) {
+    if (starlink.loading) return;
+    starlink.loading = true;
+    setText("starlinkNote", "Loading the Starlink constellation (about 1.7 MB)…");
+    try {
+      starlink.recs = await loadStarlink();
+    } catch (e) {
+      console.error(e);
+      setText("starlinkNote", `Starlink data is unavailable right now (${e.message}).`);
+      return;
+    } finally {
+      starlink.loading = false;
+    }
+    if (!$("toggleStarlink")?.checked) return; // switched off while loading
+  }
+  drawStarlink();
+  starlink.timer = setInterval(drawStarlink, 10000);
 }
 
 // ==========================================================================
@@ -354,18 +506,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   setupLocationPanel(useLocation);
 
-  try {
-    await loadTle();
-    setText("issNote", `Orbit data from ${tleEpoch.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} · position computed live in your browser`);
-    renderTrack();
-    updatePosition();
-    setInterval(updatePosition, 1000);
-    renderPasses();
-  } catch (e) {
-    console.error(e);
-    setText("issNote", `Couldn't load the ISS orbit (${e.message}).`);
-    setHtml("passList", emptyState("alert", "ISS orbit data is unavailable right now."));
+  const select = $("satSelect");
+  if (select) {
+    select.innerHTML = SATELLITES.map((x) => `<option value="${x.id}">${escapeHtml(x.short === "ISS" ? "ISS (space station)" : x.short)}</option>`).join("");
   }
+  const initial = pickInitialSatellite();
+  if (select) select.value = initial.id;
+  select?.addEventListener("change", () => selectSatellite(SATELLITES.find((x) => x.id === select.value) || SATELLITES[0]));
+  $("toggleStarlink")?.addEventListener("change", (e) => setStarlink(e.target.checked));
+
+  await selectSatellite(initial, { initial: true });
+  setInterval(() => satrec && updatePosition(), 1000);
 
   // Orbit data drifts slowly: fetch fresh elements every 6 hours.
   autoRefresh(async () => {

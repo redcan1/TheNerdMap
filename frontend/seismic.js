@@ -1,4 +1,4 @@
-// seismic.js — Seismic page. Requires common.js.
+// seismic.js — Seismic page: earthquakes, US volcanoes and tsunami alerts. Requires common.js.
 
 let map;
 let quakeLayer = null;
@@ -6,6 +6,9 @@ let userMarker = null;
 let userLocation = null;
 let allQuakes = []; // past 7 days, M2.5+
 let showWeek = false;
+let volcanoLayer = null;
+let volcanoes = []; // US volcanoes with their current alert level
+let tsunamiAlerts = [];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -178,6 +181,181 @@ function renderLegend() {
       (c) => `<div class="legend-row"><span class="swatch" style="background:${c.color}"></span>${c.label}</div>`
     ).join("") + `<p class="map-card-note">Circle size shows magnitude.</p>`
   );
+  setHtml(
+    "volcanoLegend",
+    [...Object.values(VOLCANO_CODES), UNMONITORED]
+      .map(
+        (c) =>
+          `<div class="legend-row"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3 22 20H2Z" fill="${c.color}"/></svg>${c.label}</div>`
+      )
+      .join("")
+  );
+}
+
+// ==========================================================================
+// US volcanoes (USGS Volcano Hazards Program) and tsunami alerts (NWS)
+// ==========================================================================
+const VOLCANO_API = "https://volcanoes.usgs.gov/hans-public/api/volcano";
+
+// Aviation colour codes, most serious last. Volcanoes with no monitoring status are grey.
+const VOLCANO_CODES = {
+  GREEN: { label: "Normal", color: "#34b44a", rank: 1 },
+  YELLOW: { label: "Advisory", color: "#f2cc0c", rank: 2 },
+  ORANGE: { label: "Watch", color: "#ff8a1f", rank: 3 },
+  RED: { label: "Warning", color: "#e8352e", rank: 4 },
+};
+const UNMONITORED = { label: "No current status", color: "#a0a8b5", rank: 0 };
+const volcanoStatus = (v) => VOLCANO_CODES[v.color_code] || UNMONITORED;
+
+async function fetchVolcanoes() {
+  const get = async (path) => {
+    const res = await fetch(`${VOLCANO_API}/${path}`);
+    if (!res.ok) throw new Error(`USGS volcanoes HTTP ${res.status}`);
+    return res.json();
+  };
+  const [all, monitored] = await Promise.all([get("getUSVolcanoes"), get("getMonitoredVolcanoes")]);
+  const status = new Map(monitored.map((m) => [m.vnum, m]));
+  return all
+    .filter((v) => Number.isFinite(v.latitude) && Number.isFinite(v.longitude))
+    .map((v) => {
+      const m = status.get(v.vnum) || {};
+      return {
+        name: v.volcano_name,
+        region: v.region,
+        lat: v.latitude,
+        lon: v.longitude,
+        elevation: v.elevation_meters,
+        threat: v.nvews_threat,
+        url: v.volcano_url,
+        observatory: v.obs_fullname,
+        color_code: m.color_code,
+        alert_level: m.alert_level,
+        noticeUrl: m.notice_url,
+        sent: m.sent_unixtime ? m.sent_unixtime * 1000 : null,
+      };
+    })
+    .sort((a, b) => volcanoStatus(a).rank - volcanoStatus(b).rank); // most serious drawn last (on top)
+}
+
+function volcanoPopup(v) {
+  const st = volcanoStatus(v);
+  const elevation = v.elevation != null ? (METRIC ? `${formatNumber(v.elevation)} m` : `${formatNumber(v.elevation * 3.28084)} ft`) : "—";
+  const links = [
+    v.noticeUrl ? `<a href="${escapeHtml(v.noticeUrl)}" target="_blank" rel="noopener">Latest notice ↗</a>` : "",
+    v.url ? `<a href="${escapeHtml(v.url)}" target="_blank" rel="noopener">Volcano page ↗</a>` : "",
+  ].filter(Boolean);
+  return (
+    popupHtml(v.name, [
+      ["Status", v.alert_level ? `${st.label} (${v.color_code.toLowerCase()})` : st.label],
+      ["Threat", v.threat || "—"],
+      ["Elevation", elevation],
+      ["Region", v.region || "—"],
+      ["Updated", v.sent ? formatRelative(v.sent) : "—"],
+    ]) + (links.length ? `<p style="margin-top:8px">${links.join(" · ")}</p>` : "")
+  );
+}
+
+function renderVolcanoes() {
+  volcanoLayer?.remove();
+  volcanoLayer = L.layerGroup(
+    volcanoes.map((v) => {
+      const st = volcanoStatus(v);
+      const size = st.rank >= 2 ? 22 : 15;
+      const m = L.marker([v.lat, v.lon], {
+        icon: L.divIcon({
+          className: "volcano-icon",
+          html: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path d="M12 3 22 20H2Z" fill="${st.color}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+        }),
+        title: `${v.name} volcano`,
+        zIndexOffset: st.rank * 100,
+      }).bindPopup(volcanoPopup(v));
+      v.marker = m;
+      return m;
+    })
+  );
+  if ($("toggleVolcanoes")?.checked) volcanoLayer.addTo(map);
+}
+
+async function fetchTsunamiAlerts() {
+  const events = ["Tsunami Warning", "Tsunami Watch", "Tsunami Advisory"].map(encodeURIComponent).join(",");
+  const res = await fetch(`https://api.weather.gov/alerts/active?event=${events}`, { headers: { Accept: "application/geo+json" } });
+  if (!res.ok) throw new Error(`NWS HTTP ${res.status}`);
+  const data = await res.json();
+  return (data.features || []).map((f) => f.properties);
+}
+
+function renderHazards() {
+  const box = $("hazardList");
+  if (!box) return;
+
+  const elevated = volcanoes.filter((v) => volcanoStatus(v).rank >= 2).reverse();
+  const tsunamiHtml = tsunamiAlerts.length
+    ? tsunamiAlerts
+        .map(
+          (a) => `
+        <li><div class="list-item" style="cursor:default">
+          <span class="badge" style="background:${/Warning/.test(a.event) ? "#e8352e" : /Watch/.test(a.event) ? "#ff8a1f" : "#f2cc0c"};color:#111">${icon("waves")}</span>
+          <span>
+            <span class="list-title">${escapeHtml(a.event)}</span>
+            <span class="list-meta">${escapeHtml(a.areaDesc || "")}</span>
+          </span>
+        </div></li>`
+        )
+        .join("")
+    : `<li><div class="list-item" style="cursor:default"><span class="badge">${icon("waves")}</span><span><span class="list-title">No tsunami alerts</span><span class="list-meta">No US tsunami warnings, watches or advisories are in effect.</span></span></div></li>`;
+
+  const volcanoHtml = elevated.length
+    ? elevated
+        .map((v) => {
+          const st = volcanoStatus(v);
+          return `
+        <li><button type="button" class="list-item" data-name="${escapeHtml(v.name)}">
+          <span class="badge" style="background:${st.color};color:#111">${icon("mountain")}</span>
+          <span>
+            <span class="list-title">${escapeHtml(v.name)}</span>
+            <span class="list-meta">${escapeHtml(st.label)} · ${escapeHtml(v.region || "")}${v.sent ? ` · ${formatRelative(v.sent)}` : ""}</span>
+          </span>
+        </button></li>`;
+        })
+        .join("")
+    : `<li><div class="list-item" style="cursor:default"><span class="badge">${icon("mountain")}</span><span><span class="list-title">All monitored US volcanoes are at normal</span><span class="list-meta">None at advisory, watch or warning.</span></span></div></li>`;
+
+  box.innerHTML = `<ol class="list">${tsunamiHtml}${volcanoHtml}</ol>`;
+  box.querySelectorAll("button[data-name]").forEach((button) => {
+    const v = elevated.find((x) => x.name === button.dataset.name);
+    button.addEventListener("click", () => {
+      const toggle = $("toggleVolcanoes");
+      if (toggle && !toggle.checked) {
+        toggle.checked = true;
+        volcanoLayer?.addTo(map);
+      }
+      map.setView([v.lat, v.lon], 7);
+      v.marker?.openPopup();
+    });
+  });
+}
+
+async function loadHazards() {
+  const [v, t] = await Promise.allSettled([fetchVolcanoes(), fetchTsunamiAlerts()]);
+  if (v.status === "fulfilled") {
+    volcanoes = v.value;
+    renderVolcanoes();
+  } else console.error("Volcano data unavailable:", v.reason);
+  if (t.status === "fulfilled") tsunamiAlerts = t.value;
+  else console.error("Tsunami alerts unavailable:", t.reason);
+
+  if (v.status === "rejected" && t.status === "rejected") {
+    setHtml("hazardList", emptyState("alert", "Volcano and tsunami data are unavailable right now."));
+    return;
+  }
+  renderHazards();
+  const elevatedCount = volcanoes.filter((x) => volcanoStatus(x).rank >= 2).length;
+  setText(
+    "hazardSub",
+    `${tsunamiAlerts.length ? `${tsunamiAlerts.length} tsunami alert${tsunamiAlerts.length === 1 ? "" : "s"}` : "No tsunami alerts"} · ${elevatedCount} volcano${elevatedCount === 1 ? "" : "es"} above normal`
+  );
 }
 
 // ==========================================================================
@@ -208,6 +386,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     render();
   });
 
+  $("toggleVolcanoes")?.addEventListener("change", (e) => {
+    if (!volcanoLayer) return;
+    if (e.target.checked) volcanoLayer.addTo(map);
+    else volcanoLayer.remove();
+  });
+  loadHazards();
+
   try {
     setText("eqStatus", "Loading earthquakes…");
     allQuakes = await fetchEarthquakes(7);
@@ -222,5 +407,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   autoRefresh(async () => {
     allQuakes = await fetchEarthquakes(7);
     render();
+    await loadHazards();
   }, 5);
 });

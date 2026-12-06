@@ -71,6 +71,29 @@ const POLLUTANTS = [
   ["carbon_monoxide", "CO", "Carbon monoxide"],
 ];
 
+// Pollen (grains/m³). Thresholds roughly follow the US National Allergy Bureau scale,
+// which differs by plant type: grasses trigger symptoms at much lower counts than trees.
+const POLLEN_TYPES = [
+  ["grass_pollen", "Grass", "grass"],
+  ["birch_pollen", "Birch", "tree"],
+  ["alder_pollen", "Alder", "tree"],
+  ["olive_pollen", "Olive", "tree"],
+  ["ragweed_pollen", "Ragweed", "weed"],
+  ["mugwort_pollen", "Mugwort", "weed"],
+];
+const POLLEN_THRESHOLDS = { tree: [15, 90, 1500], grass: [5, 20, 200], weed: [10, 50, 500] };
+const POLLEN_LEVELS = [
+  { label: "Low", color: "#34b44a" },
+  { label: "Moderate", color: "#f2cc0c" },
+  { label: "High", color: "#ff8a1f" },
+  { label: "Very high", color: "#e8352e" },
+];
+function pollenLevel(value, kind) {
+  if (value == null) return null;
+  const index = POLLEN_THRESHOLDS[kind].findIndex((t) => value < t);
+  return POLLEN_LEVELS[index === -1 ? 3 : index];
+}
+
 // ==========================================================================
 // Rendering
 // ==========================================================================
@@ -145,6 +168,40 @@ function renderForecast(data) {
   });
 }
 
+function renderPollen(data) {
+  const { hourly } = data;
+  const available = POLLEN_TYPES.filter(([key]) => (hourly[key] || []).some((v) => v != null));
+  if (available.length === 0) {
+    setHtml(
+      "pollenOut",
+      emptyState("flower", "Pollen forecasts are only available for Europe. The model behind them (Copernicus CAMS) doesn't cover this location.")
+    );
+    return;
+  }
+
+  // Daily peak per plant for the next 4 days.
+  const days = [...new Set(hourly.time.map((t) => t.slice(0, 10)))].slice(0, 4);
+  const head = days.map((d, i) => `<th scope="col">${i === 0 ? "Today" : formatLocalTime(d, { weekday: "short" })}</th>`).join("");
+  const rows = available
+    .map(([key, name, kind]) => {
+      const cells = days.map((day) => {
+        const values = hourly.time.map((t, i) => (t.startsWith(day) ? hourly[key][i] : null)).filter((v) => v != null);
+        if (!values.length) return `<td>—</td>`;
+        const peak = Math.max(...values);
+        const level = pollenLevel(peak, kind);
+        return `<td title="Peak ${formatNumber(peak)} grains/m³"><span class="pill"><span class="swatch" style="background:${level.color}"></span>${level.label}</span></td>`;
+      });
+      return `<tr><th scope="row">${name}<span class="list-meta">${kind}</span></th>${cells.join("")}</tr>`;
+    })
+    .join("");
+
+  setHtml(
+    "pollenOut",
+    `<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Plant</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+     <p class="updated">Daily peak pollen level. Hover a cell for the count in grains/m³.</p>`
+  );
+}
+
 function showOnMap(lat, lon, label, aqi, keepView = false) {
   const level = aqiLevel(aqi);
   if (marker) marker.remove();
@@ -171,8 +228,8 @@ async function fetchAirQuality(lat, lon, label, { quiet = false, keepView = quie
     latitude: lat,
     longitude: lon,
     current: "us_aqi,pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,ozone,sulphur_dioxide",
-    hourly: "us_aqi",
-    forecast_days: 2,
+    hourly: `us_aqi,${POLLEN_TYPES.map(([key]) => key).join(",")}`,
+    forecast_days: 4,
     timezone: "auto",
   });
 
@@ -189,6 +246,7 @@ async function fetchAirQuality(lat, lon, label, { quiet = false, keepView = quie
     renderAqi(aqi, current);
     renderPollutants(current);
     renderForecast(data);
+    renderPollen(data);
     showOnMap(lat, lon, label, aqi, keepView);
   } catch (e) {
     console.error(e);

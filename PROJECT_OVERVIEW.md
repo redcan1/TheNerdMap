@@ -1,13 +1,13 @@
 # The Nerd Map: Skills and Data Demonstrated
 
-The Nerd Map is a dependency-light, installable web app that turns more than a dozen public environmental data feeds into interactive maps and charts. It has about 4,400 lines of vanilla JavaScript, no framework, no build step for the app itself and no API keys. This document summarises what the project shows about how it was built.
+The Nerd Map is a dependency-light, installable web app that turns more than twenty public environmental data feeds into interactive maps and charts. It has about 6,500 lines of vanilla JavaScript, no framework, no build step for the app itself and no API keys. This document summarises what the project shows about how it was built.
 
 ## Skills demonstrated
 
 ### Front-end engineering (vanilla JS, no framework)
-- **Multi-page architecture with shared modules.** `common.js` (about 940 lines) holds the location panel, formatting, unit handling, basemaps and share links. Each page adds one script on top of it.
-- **Interactive mapping with Leaflet.** Features include tile layers, GeoJSON polygons, markers, animated radar and satellite frames, storm tracks and cones, an ISS ground track and footprint, and light and dark basemaps.
-- **Custom data visualisation.** `charts.js` is a small SVG line and bar chart library with hover tooltips and no dependencies. It draws the forecast, humidity, AQI, Kp index and tide charts.
+- **Multi-page architecture with shared modules.** `common.js` (about 950 lines) holds the location panel, formatting, unit handling, basemaps and share links. Each page adds one script on top of it.
+- **Interactive mapping with Leaflet.** Features include tile layers, GeoJSON polygons, markers, animated radar and satellite frames, storm tracks and cones, satellite ground tracks and footprints, a canvas-rendered layer of about 9,000 Starlink satellites, a computed day/night line with twilight bands, and light and dark basemaps.
+- **Custom data visualisation.** `charts.js` is a small SVG line and bar chart library with hover tooltips and no dependencies. It draws the forecast, humidity, snowfall, AQI, Kp index, tide, river-level, cloud-cover and climate charts, with dashed reference lines (flood stages), dashed forecast sections and comparison series (climate normals, trend lines).
 - **State and persistence.** `localStorage` holds the unit preference, saved places (up to 8) and a week-long cache of the tide-station list. The URL carries state (`lat`, `lon`, `name`, `map`), so any view can be shared as a link.
 - **Resilient async code.** Pages fetch several APIs in parallel, handle partial failures, refresh on a timer only while the tab is visible, and use a backup source for ISS data.
 
@@ -25,34 +25,43 @@ The Nerd Map is a dependency-light, installable web app that turns more than a d
 ### Tooling and deployment
 - **Template-driven page generation.** `tools/build_pages.sh` generates every HTML page from one template, so the header, navigation and footer stay consistent.
 - **CI/CD.** A GitHub Actions workflow (`.github/workflows/pages.yml`) publishes the static site to GitHub Pages.
-- **Disciplined scope decisions.** The Traffic and Crime tabs were dropped because their sources require API keys. The project is deliberately keyless and free to host.
+- **Disciplined scope decisions.** The Traffic and Crime tabs were dropped because their sources require API keys, and flights and live lightning were left out because no free source allows browser access. The project is deliberately keyless and free to host.
 
 ### Domain and numerical work
-- **Orbital mechanics in the browser.** The ISS position, ground track and passes over the user are computed from orbital elements (TLE) with satellite.js (SGP4), not fetched ready-made.
-- **Spatial lookups.** The app finds the nearest tide station, fire, earthquake or alert to the user, and handles unit conversion between °F/°C and imperial/metric.
+- **Orbital mechanics in the browser.** Satellite positions, ground tracks and passes over the user are computed from orbital elements (TLE) with satellite.js (SGP4), not fetched ready-made.
+- **Astronomy in the browser.** Sun, moon and planet rise and set times, twilight, moon phases and planet visibility come from astronomy-engine. The day/night line is drawn by solving for the latitude where the sun sits at 0°, −6°, −12° and −18° on each meridian.
+- **Climate statistics.** From about 28,000 days of ERA5 data per location, the Climate page computes smoothed 1991–2020 daily normals, records for each calendar date, annual means and a least-squares warming trend.
+- **Spatial lookups.** The app finds the nearest tide station, river gauge, fire, earthquake or alert to the user, looks up the drought category at a point, and handles unit conversion between °F/°C and imperial/metric.
 - **Source-specific quirks.** The app scales RainViewer tiles up beyond zoom 7, looks up the newest GOES frame through GIBS DescribeDomains, and reads all 15 NHC storm slots with a single `identify` request.
 
 ## Data demonstrated
 
 | Domain | Source | Data used |
 | --- | --- | --- |
-| Weather | Open-Meteo | Current conditions, 24-hour outlook, 7-day forecast, humidity, UV |
+| Weather | Open-Meteo | Current conditions, 24-hour outlook, 7-day forecast, humidity, UV, snow depth and snowfall, cloud cover |
+| Climate | Open-Meteo Historical (ERA5) | Daily highs, lows and precipitation since 1950 |
 | Geocoding | Open-Meteo | City search |
 | Radar | RainViewer | Animated precipitation tiles |
 | Satellite | NASA GIBS | GOES-East GeoColor imagery |
 | Severe weather | NWS (api.weather.gov and NOAA map services) | Warning, watch and advisory polygons plus alert text |
 | Hurricanes | NOAA National Hurricane Center | Forecast points, tracks and cones |
+| Thunderstorms | NOAA Storm Prediction Center | Day 1 categorical convective outlook polygons |
+| Rivers and floods | NOAA National Water Prediction Service | Flood status at about 13,000 gauges, stage history and forecasts |
+| Drought | US Drought Monitor (via Esri) | Weekly D0–D4 drought polygons |
 | Wildfires | NIFC WFIGS (ArcGIS) | Current interagency fire perimeters |
 | Earthquakes | USGS FDSN | M2.5+ events for the past day or week |
-| Air quality | Open-Meteo Air Quality | US AQI, pollutants, 24-hour forecast |
+| Volcanoes | USGS Volcano Hazards Program | US volcanoes and alert levels |
+| Tsunamis | NWS (api.weather.gov) | Tsunami warnings, watches and advisories |
+| Air quality | Open-Meteo Air Quality | US AQI, pollutants, 24-hour forecast, pollen (Europe) |
 | Natural events | NASA EONET | Worldwide storms, volcanoes, fires, sea ice |
 | Space weather | NOAA SWPC | OVATION aurora probability grid, Kp index (observed and forecast) |
 | Tides | NOAA Tides & Currents | Stations and tide predictions |
 | Sea conditions | Open-Meteo Marine | Waves, swell, sea surface temperature |
-| Space | CelesTrak, wheretheiss.at | ISS orbital elements |
+| Space | CelesTrak, wheretheiss.at | Orbital elements for 7 satellites and the Starlink constellation |
+| Sky | Astronomy Engine (computed) | Sun, moon and planet positions, rise and set, twilight, moon phases |
 | Basemaps | Esri ArcGIS Online | Light gray and street tiles |
 
-This covers a mix of formats and protocols: plain JSON REST APIs, ArcGIS feature and map services (including `identify` queries), GeoJSON, XYZ and WMTS-style raster tiles, gridded model output (aurora) and orbital element sets. It combines time series, point data, polygon data, raster tiles and gridded data.
+This covers a mix of formats and protocols: plain JSON REST APIs, ArcGIS feature and map services (including `identify` queries), GeoJSON, XYZ and WMTS-style raster tiles, gridded model output (aurora), reanalysis time series (climate) and orbital element sets. It combines time series, point data, polygon data, raster tiles and gridded data.
 
 ## Where to look in the code
 
@@ -62,8 +71,10 @@ This covers a mix of formats and protocols: plain JSON REST APIs, ArcGIS feature
 | Custom charting | `frontend/charts.js` |
 | Offline and caching strategy | `frontend/sw.js` |
 | Raster layers and animation | `frontend/weather.js` |
-| GIS polygon and track data | `frontend/severe.js`, `frontend/wildfires.js` |
+| GIS polygon and track data | `frontend/severe.js`, `frontend/wildfires.js`, `frontend/water.js` |
 | Orbital computation | `frontend/iss.js` |
+| Astronomy and the day/night line | `frontend/sky.js` |
+| Climate statistics | `frontend/climate.js` |
 | Page generation | `tools/build_pages.sh` |
 | Deployment | `.github/workflows/pages.yml` |
 

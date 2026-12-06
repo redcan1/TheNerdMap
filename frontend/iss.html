@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ISS Tracker · The Nerd Map</title>
-  <meta name="description" content="Where the International Space Station is right now, its orbit path, and when it passes over you.">
+  <title>Satellite Tracker · The Nerd Map</title>
+  <meta name="description" content="Where the ISS, Tiangong, Hubble and other satellites are right now, their orbits, when they pass over you, and the Starlink constellation.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -33,12 +33,15 @@
         <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
         <a class="tab" href="severe.html"><svg data-icon="alert"></svg><span>Severe Weather</span></a>
         <a class="tab" href="wildfires.html"><svg data-icon="flame"></svg><span>Wildfires</span></a>
-        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Seismic</span></a>
+        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Quakes &amp; Volcanoes</span></a>
+        <a class="tab" href="water.html"><svg data-icon="droplets"></svg><span>Water</span></a>
         <a class="tab" href="air.html"><svg data-icon="wind"></svg><span>Air</span></a>
+        <a class="tab" href="climate.html"><svg data-icon="thermometer"></svg><span>Climate</span></a>
         <a class="tab" href="events.html"><svg data-icon="map"></svg><span>Natural Events</span></a>
         <a class="tab" href="aurora.html"><svg data-icon="sun"></svg><span>Aurora</span></a>
+        <a class="tab" href="sky.html"><svg data-icon="moon"></svg><span>Sky</span></a>
         <a class="tab" href="ocean.html"><svg data-icon="waves"></svg><span>Ocean</span></a>
-        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>ISS</span></a>
+        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>Satellites</span></a>
         <a class="tab" href="about.html"><svg data-icon="info"></svg><span>About</span></a>
       </nav>
       <a class="btn btn-secondary login-btn" href="login.html"><svg data-icon="user"></svg><span>Log in</span></a>
@@ -49,8 +52,8 @@
     <div class="page-head">
       <div>
         <p class="eyebrow"><span class="live-dot"></span>Live, updated every second</p>
-        <h1>ISS tracker</h1>
-        <p class="lede">Where the International Space Station is right now, where it's heading, and when you can see it pass over your location.</p>
+        <h1>Satellite tracker</h1>
+        <p class="lede">Where the International Space Station and other satellites are right now, where they're heading, when you can see them pass over your location, and the whole Starlink constellation.</p>
       </div>
       <div class="page-head-side">
         <div class="units-toggle" role="group" aria-label="Units">
@@ -101,7 +104,7 @@
               <p id="passSub" class="panel-sub">Next 3 days</p>
             </div>
           </div>
-          <div id="passList"><div class="empty"><svg data-icon="map-pin"></svg><p>Choose a location to see when the ISS passes over.</p></div></div>
+          <div id="passList"><div class="empty"><svg data-icon="map-pin"></svg><p>Choose a location to see when the satellite passes over.</p></div></div>
         </section>
       </div>
 
@@ -110,10 +113,14 @@
         <div class="map-overlay">
           <div class="map-card">
             <div class="map-card-title">Tracking</div>
-            <label class="switch"><input type="checkbox" id="toggleFollow" checked> Follow the ISS</label>
+            <label class="select-field"><span class="visually-hidden">Satellite</span><select id="satSelect" aria-label="Satellite to track"></select></label>
+            <p id="satAbout" class="map-card-note"></p>
+            <label class="switch"><input type="checkbox" id="toggleFollow" checked> <span id="followLabel">Follow the ISS</span></label>
+            <label class="switch"><input type="checkbox" id="toggleStarlink"> Starlink constellation</label>
+            <p id="starlinkNote" class="map-card-note"></p>
             <div class="legend-row" style="margin-top:10px"><span class="swatch" style="background:#c0612a"></span>Next 95 minutes</div>
             <div class="legend-row"><span class="swatch" style="background:#5b8fc4"></span>Last 45 minutes</div>
-            <div class="legend-row"><span class="swatch" style="background:rgba(192,97,42,.15);box-shadow:inset 0 0 0 1px #c0612a"></span>Can see the ISS now</div>
+            <div class="legend-row"><span class="swatch" style="background:rgba(192,97,42,.15);box-shadow:inset 0 0 0 1px #c0612a"></span><span id="seeLabel">Can see the ISS now</span></div>
             <p id="issNote" class="map-card-note">Loading orbit data…</p>
           </div>
         </div>
@@ -124,7 +131,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>The Nerd Map · Live environmental data from public sources</span>
-      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
+      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, US Drought Monitor, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
     </div>
   </footer>
 </body>

@@ -33,12 +33,15 @@
         <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
         <a class="tab" href="severe.html"><svg data-icon="alert"></svg><span>Severe Weather</span></a>
         <a class="tab" href="wildfires.html"><svg data-icon="flame"></svg><span>Wildfires</span></a>
-        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Seismic</span></a>
+        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Quakes &amp; Volcanoes</span></a>
+        <a class="tab" href="water.html"><svg data-icon="droplets"></svg><span>Water</span></a>
         <a class="tab" href="air.html"><svg data-icon="wind"></svg><span>Air</span></a>
+        <a class="tab" href="climate.html"><svg data-icon="thermometer"></svg><span>Climate</span></a>
         <a class="tab" href="events.html"><svg data-icon="map"></svg><span>Natural Events</span></a>
         <a class="tab" href="aurora.html"><svg data-icon="sun"></svg><span>Aurora</span></a>
+        <a class="tab" href="sky.html"><svg data-icon="moon"></svg><span>Sky</span></a>
         <a class="tab" href="ocean.html"><svg data-icon="waves"></svg><span>Ocean</span></a>
-        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>ISS</span></a>
+        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>Satellites</span></a>
         <a class="tab" href="about.html"><svg data-icon="info"></svg><span>About</span></a>
       </nav>
       <a class="btn btn-secondary login-btn" href="login.html"><svg data-icon="user"></svg><span>Log in</span></a>
@@ -50,7 +53,7 @@
       <div>
         <p class="eyebrow"><span class="live-dot"></span>Live conditions</p>
         <h1>Weather</h1>
-        <p class="lede">Current conditions, a 24-hour outlook, a 7-day forecast and humidity for anywhere on Earth, with live radar, satellite and humidity map layers.</p>
+        <p class="lede">Current conditions, a 24-hour outlook, a 7-day forecast, humidity and snow for anywhere on Earth, with live radar, satellite, humidity and snow-depth map layers.</p>
       </div>
       <div class="page-head-side">
         <div class="units-toggle" role="group" aria-label="Units">
@@ -106,12 +109,18 @@
             <label class="switch"><input type="checkbox" id="toggleRadar" disabled> Precipitation radar</label>
             <label class="switch"><input type="checkbox" id="toggleClouds" disabled> Satellite (clouds)</label>
             <label class="switch"><input type="checkbox" id="toggleHumidity"> Humidity (regional)</label>
+            <label class="switch"><input type="checkbox" id="toggleSnowGrid"> Snow depth (regional)</label>
             <p id="layerNote" class="map-card-note">Loading layers…</p>
           </div>
           <div id="humidityLegendCard" class="map-card" hidden>
             <div class="map-card-title">Relative humidity (%)</div>
             <div id="humidityLegend"></div>
             <p id="humidityNote" class="map-card-note">Pick a location to map humidity around it.</p>
+          </div>
+          <div id="snowLegendCard" class="map-card" hidden>
+            <div class="map-card-title">Snow depth (<span id="snowLegendUnit">in</span>)</div>
+            <div id="snowLegend"></div>
+            <p id="snowNote" class="map-card-note">Pick a location to map snow depth around it.</p>
           </div>
         </div>
         <div id="radarPlayer" class="map-card radar-player is-disabled" hidden>
@@ -161,12 +170,25 @@
         <div id="humidityChart"><div class="empty"><svg data-icon="droplet"></svg><p>The humidity trend appears once you pick a location.</p></div></div>
       </section>
     </div>
+
+    <div class="row">
+      <section class="panel" aria-labelledby="snowHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="snowHeading">Snow</h2>
+            <p class="panel-sub">Snow on the ground and new snowfall expected each day</p>
+          </div>
+        </div>
+        <div id="snowStats" class="stat-grid snow-stats"></div>
+        <div id="snowChart"><div class="empty"><svg data-icon="snowflake"></svg><p>The snow forecast appears once you pick a location.</p></div></div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>The Nerd Map · Live environmental data from public sources</span>
-      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
+      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, US Drought Monitor, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
     </div>
   </footer>
 </body>

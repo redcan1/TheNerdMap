@@ -182,12 +182,12 @@ async function fetchWeather(lat, lon, { quiet = false } = {}) {
     longitude: lon,
     current:
       "temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation,weather_code,is_day," +
-      "wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,pressure_msl",
+      "wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,pressure_msl,snow_depth",
     hourly:
       "temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,weather_code,is_day",
     daily:
       "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset," +
-      "daylight_duration,uv_index_max",
+      "daylight_duration,uv_index_max,snowfall_sum",
     forecast_days: 7,
     ...UNIT.openMeteo,
     timezone: "auto",
@@ -204,6 +204,7 @@ async function fetchWeather(lat, lon, { quiet = false } = {}) {
     renderHourly(data);
     renderDaily(data);
     renderHumidityChart(data);
+    renderSnow(data);
   } catch (e) {
     setHtml("currentOut", emptyState("alert", `Couldn't load the weather (${e.message}).`));
     console.error(e);
@@ -250,25 +251,139 @@ function renderHumidityChart(data) {
   });
 }
 
-// Regional grid: GRID_SIZE × GRID_SIZE points GRID_STEP degrees apart, one Open-Meteo request.
+// ==========================================================================
+// Snow: depth on the ground now and snowfall over the next 7 days
+// ==========================================================================
+// Open-Meteo gives snow depth in ft (imperial) or m (metric); show it in in or cm.
+const snowDepthDisplay = (depth) => depth * (METRIC ? 100 : 12);
+const SNOW_UNIT = METRIC ? "cm" : "in";
+
+function renderSnow(data) {
+  const box = $("snowChart");
+  if (!box) return;
+  const depth = snowDepthDisplay(data.current.snow_depth ?? 0);
+  const days = data.daily.time.map((date, i) => ({
+    date,
+    label: i === 0 ? "Today" : formatLocalTime(date, { weekday: "short" }),
+    value: data.daily.snowfall_sum[i] ?? 0,
+  }));
+  const total = days.reduce((sum, d) => sum + d.value, 0);
+  const snowiest = days.reduce((best, d) => (d.value > best.value ? d : best), days[0]);
+  const digits = METRIC ? 0 : 1;
+
+  setHtml(
+    "snowStats",
+    `
+    <div class="stat">
+      <div class="stat-label">${icon("snowflake")}On the ground</div>
+      <div class="stat-value">${formatNumber(depth, digits)}<span class="stat-unit">${SNOW_UNIT}</span></div>
+      <div class="stat-note">Modelled snow depth now</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">${icon("snow")}Next 7 days</div>
+      <div class="stat-value">${formatNumber(total, digits)}<span class="stat-unit">${SNOW_UNIT}</span></div>
+      <div class="stat-note">Total new snowfall</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">${icon("clock")}Snowiest day</div>
+      <div class="stat-value" style="font-size:20px">${snowiest.value > 0 ? escapeHtml(snowiest.label) : "—"}</div>
+      <div class="stat-note">${snowiest.value > 0 ? `${formatNumber(snowiest.value, digits)} ${SNOW_UNIT} expected` : "No snow in the forecast"}</div>
+    </div>`
+  );
+
+  if (total === 0) {
+    box.innerHTML = emptyState("snowflake", "No snow is forecast for the next 7 days.");
+    return;
+  }
+  const peak = Math.max(...days.map((d) => d.value));
+  const stepSize = peak <= 2 ? 0.5 : peak <= 6 ? 1 : peak <= 12 ? 2 : 5;
+  const yMax = Math.ceil(peak / stepSize) * stepSize || stepSize;
+  const yTicks = [];
+  for (let t = 0; t <= yMax + 1e-9; t += stepSize) yTicks.push(+t.toFixed(1));
+  mountChart(box, {
+    type: "bar",
+    data: days,
+    yMax,
+    yTicks,
+    height: 180,
+    formatValue: (v) => `${formatNumber(v, digits)} ${SNOW_UNIT} of snow`,
+    formatNote: (d) => formatLocalTime(d.date, { weekday: "long", month: "short", day: "numeric" }),
+    labelEvery: 1,
+    ariaLabel: `Daily snowfall for the next 7 days, ${formatNumber(total, digits)} ${SNOW_UNIT} in total.`,
+  });
+}
+
+// ==========================================================================
+// Regional grid map layers (humidity, snow depth)
+// --------------------------------------------------------------------------
+// GRID_SIZE × GRID_SIZE points GRID_STEP degrees apart, fetched in one Open-Meteo
+// request. One grid shows at a time.
+// ==========================================================================
 const GRID_SIZE = 7;
 const GRID_STEP = 0.3;
 
-// Sequential blue ramp (light = dry, dark = humid).
-const HUMIDITY_BINS = [
-  { max: 30, color: "#cde2fb" },
-  { max: 40, color: "#9ec5f4" },
-  { max: 50, color: "#6da7ec" },
-  { max: 60, color: "#3987e5" },
-  { max: 70, color: "#256abf" },
-  { max: 80, color: "#184f95" },
-  { max: Infinity, color: "#0d366b" },
-];
-const humidityColor = (rh) => HUMIDITY_BINS.find((b) => rh < b.max).color;
+const GRID_LAYERS = {
+  humidity: {
+    toggle: "toggleHumidity",
+    card: "humidityLegendCard",
+    legend: "humidityLegend",
+    note: "humidityNote",
+    variable: "relative_humidity_2m",
+    noun: "humidity",
+    // Sequential blue ramp (light = dry, dark = humid).
+    bins: [
+      { max: 30, color: "#cde2fb" },
+      { max: 40, color: "#9ec5f4" },
+      { max: 50, color: "#6da7ec" },
+      { max: 60, color: "#3987e5" },
+      { max: 70, color: "#256abf" },
+      { max: 80, color: "#184f95" },
+      { max: Infinity, color: "#0d366b" },
+    ],
+    labels: ["<30", "30", "40", "50", "60", "70", "80+"],
+    value: (v) => v,
+    tip: (v) => `${v}% humidity`,
+  },
+  snow: {
+    toggle: "toggleSnowGrid",
+    card: "snowLegendCard",
+    legend: "snowLegend",
+    note: "snowNote",
+    variable: "snow_depth",
+    noun: "snow depth",
+    // Sequential violet ramp in display units (in or cm); bare ground is left clear.
+    bins: METRIC
+      ? [
+          { max: 1, color: "transparent" },
+          { max: 5, color: "#e4dcf7" },
+          { max: 15, color: "#c4b3ee" },
+          { max: 30, color: "#9c83e0" },
+          { max: 60, color: "#7457c9" },
+          { max: 100, color: "#5236a3" },
+          { max: Infinity, color: "#33206e" },
+        ]
+      : [
+          { max: 0.5, color: "transparent" },
+          { max: 2, color: "#e4dcf7" },
+          { max: 6, color: "#c4b3ee" },
+          { max: 12, color: "#9c83e0" },
+          { max: 24, color: "#7457c9" },
+          { max: 40, color: "#5236a3" },
+          { max: Infinity, color: "#33206e" },
+        ],
+    labels: METRIC ? ["0", "1", "5", "15", "30", "60", "100+"] : ["0", "½", "2", "6", "12", "24", "40+"],
+    value: (v) => snowDepthDisplay(v),
+    tip: (v) => (v < 0.05 ? "No snow" : `${formatNumber(v, METRIC ? 0 : 1)} ${SNOW_UNIT} of snow`),
+  },
+};
+const gridColor = (layer, v) => layer.bins.find((b) => v < b.max).color;
 
-let humidityGrid = null;
+let gridLayer = null;
+let gridRequest = 0;
 
-async function loadHumidityGrid(location) {
+async function loadGrid(key, location) {
+  const layer = GRID_LAYERS[key];
+  const request = ++gridRequest;
   const half = (GRID_SIZE - 1) / 2;
   const cells = [];
   for (let row = 0; row < GRID_SIZE; row++) {
@@ -280,28 +395,31 @@ async function loadHumidityGrid(location) {
   const params = new URLSearchParams({
     latitude: cells.map((c) => c.lat.toFixed(3)).join(","),
     longitude: cells.map((c) => c.lon.toFixed(3)).join(","),
-    current: "relative_humidity_2m",
+    current: layer.variable,
+    ...UNIT.openMeteo,
   });
 
-  setText("humidityNote", "Loading regional humidity…");
+  setText(layer.note, `Loading regional ${layer.noun}…`);
   try {
     const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const results = await res.json();
-    if (!$("toggleHumidity")?.checked) return; // switched off while loading
+    if (request !== gridRequest || !$(layer.toggle)?.checked) return; // switched off or replaced while loading
 
-    humidityGrid?.remove();
-    humidityGrid = L.layerGroup(
+    gridLayer?.remove();
+    gridLayer = L.layerGroup(
       cells.map((cell, i) => {
-        const rh = results[i]?.current?.relative_humidity_2m;
+        const raw = results[i]?.current?.[layer.variable];
+        const v = raw == null ? null : layer.value(raw);
         const d = GRID_STEP / 2;
+        const fill = v == null ? "#a0a8b5" : gridColor(layer, v);
         return L.rectangle(
           [
             [cell.lat - d, cell.lon - d],
             [cell.lat + d, cell.lon + d],
           ],
-          { color: "#ffffff", weight: 1, fillColor: rh == null ? "#a0a8b5" : humidityColor(rh), fillOpacity: 0.6 }
-        ).bindTooltip(rh == null ? "No data" : `${rh}% humidity`, { sticky: true, className: "cell-tip" });
+          { color: "#ffffff", weight: 1, fillColor: fill, fillOpacity: fill === "transparent" ? 0 : 0.6 }
+        ).bindTooltip(v == null ? "No data" : layer.tip(v), { sticky: true, className: "cell-tip" });
       })
     ).addTo(map);
     marker?.bringToFront();
@@ -315,41 +433,58 @@ async function loadHumidityGrid(location) {
       ],
       { padding: [20, 20] }
     );
-    setText("humidityNote", `${GRID_SIZE}×${GRID_SIZE} points, ~${Math.round(GRID_STEP * 69)} mi apart.`);
+    setText(layer.note, `${GRID_SIZE}×${GRID_SIZE} points, ~${Math.round(GRID_STEP * 69)} mi apart.`);
   } catch (e) {
     console.error(e);
-    setText("humidityNote", `Regional humidity unavailable (${e.message}).`);
+    setText(layer.note, `Regional ${layer.noun} unavailable (${e.message}).`);
   }
 }
 
-function setupHumidityLayer() {
-  const toggle = $("toggleHumidity");
-  const card = $("humidityLegendCard");
-  if (!toggle) return;
+const activeGridKey = () => Object.keys(GRID_LAYERS).find((key) => $(GRID_LAYERS[key].toggle)?.checked);
 
-  // Stepped legend: one block per bin, labelled with its lower bound.
-  const labels = ["<30", "30", "40", "50", "60", "70", "80+"];
-  setHtml(
-    "humidityLegend",
-    `<div class="legend-steps">${HUMIDITY_BINS.map((b) => `<span style="background:${b.color}"></span>`).join("")}</div>
-     <div class="legend-steps labels">${labels.map((l) => `<span>${escapeHtml(l)}</span>`).join("")}</div>`
-  );
+function setupGridLayers() {
+  setText("snowLegendUnit", SNOW_UNIT);
+  for (const [key, layer] of Object.entries(GRID_LAYERS)) {
+    const toggle = $(layer.toggle);
+    if (!toggle) continue;
 
-  toggle.addEventListener("change", () => {
-    if (card) card.hidden = !toggle.checked;
-    if (!toggle.checked) {
-      humidityGrid?.remove();
-      humidityGrid = null;
-      return;
-    }
-    if (currentLocation) loadHumidityGrid(currentLocation);
-    else setText("humidityNote", "Pick a location to map humidity around it.");
-  });
+    // Stepped legend: one block per bin, labelled with its lower bound.
+    setHtml(
+      layer.legend,
+      `<div class="legend-steps">${layer.bins
+        .map((b) => `<span style="background:${b.color === "transparent" ? "var(--surface)" : b.color}"></span>`)
+        .join("")}</div>
+       <div class="legend-steps labels">${layer.labels.map((l) => `<span>${escapeHtml(l)}</span>`).join("")}</div>`
+    );
+
+    toggle.addEventListener("change", () => {
+      // Only one grid at a time: switching one on switches the others off.
+      if (toggle.checked) {
+        for (const other of Object.values(GRID_LAYERS)) {
+          if (other === layer) continue;
+          const otherToggle = $(other.toggle);
+          if (otherToggle) otherToggle.checked = false;
+          const otherCard = $(other.card);
+          if (otherCard) otherCard.hidden = true;
+        }
+      }
+      const card = $(layer.card);
+      if (card) card.hidden = !toggle.checked;
+
+      gridRequest++;
+      gridLayer?.remove();
+      gridLayer = null;
+      if (!toggle.checked) return;
+      if (currentLocation) loadGrid(key, currentLocation);
+      else setText(layer.note, `Pick a location to map ${layer.noun} around it.`);
+    });
+  }
 }
 
 function useLocation(location, source) {
   // (common.js has already set currentLocation to this location)
-  if ($("toggleHumidity")?.checked) loadHumidityGrid(location);
+  const grid = activeGridKey();
+  if (grid) loadGrid(grid, location);
   const latLng = [location.latitude, location.longitude];
   const label = location.name || "Your location";
 
@@ -618,7 +753,7 @@ async function setupOverlays() {
 document.addEventListener("DOMContentLoaded", () => {
   map = createBaseMap({ center: DEFAULT_CENTER, zoom: 6, basemap: "streets" });
   setupOverlays();
-  setupHumidityLayer();
+  setupGridLayers();
   setupLocationPanel(useLocation);
 
   // Auto-refresh: conditions and the radar/satellite timeline every 10 minutes.

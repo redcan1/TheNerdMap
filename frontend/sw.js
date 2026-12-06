@@ -10,13 +10,13 @@
 //
 // Bump VERSION when the list of site files changes.
 
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL_CACHE = `nerdmap-shell-${VERSION}`;
 const DATA_CACHE = `nerdmap-data-${VERSION}`;
 const TILE_CACHE = `nerdmap-tiles-${VERSION}`;
 const MAX_TILES = 800;
 
-const PAGES = ["index.html", "severe.html", "wildfires.html", "seismic.html", "air.html", "events.html", "aurora.html", "ocean.html", "iss.html", "about.html", "login.html"];
+const PAGES = ["index.html", "severe.html", "wildfires.html", "seismic.html", "water.html", "air.html", "climate.html", "events.html", "aurora.html", "sky.html", "ocean.html", "iss.html", "about.html", "login.html"];
 const SHELL_FILES = [
   "./",
   ...PAGES,
@@ -27,9 +27,12 @@ const SHELL_FILES = [
   "severe.js",
   "wildfires.js",
   "seismic.js",
+  "water.js",
   "air.js",
+  "climate.js",
   "events.js",
   "aurora.js",
+  "sky.js",
   "ocean.js",
   "iss.js",
   "favicon.svg",
@@ -40,12 +43,13 @@ const SHELL_FILES = [
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
   "https://cdnjs.cloudflare.com/ajax/libs/satellite.js/5.0.0/satellite.min.js",
+  "https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js",
 ];
 
 const TILE_HOSTS = ["server.arcgisonline.com", "tilecache.rainviewer.com", "gibs.earthdata.nasa.gov"];
-const STATIC_HOSTS = ["unpkg.com", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
+const STATIC_HOSTS = ["unpkg.com", "cdnjs.cloudflare.com", "cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 // Query parameters that change on every request (times) and shouldn't split the offline cache.
-const VOLATILE_PARAMS = ["starttime", "begin_date", "date", "range", "_"];
+const VOLATILE_PARAMS = ["starttime", "begin_date", "end_date", "date", "range", "_"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -70,6 +74,7 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+  if (url.protocol !== "http:" && url.protocol !== "https:") return; // e.g. browser-extension requests
 
   if (url.origin === self.location.origin) {
     event.respondWith(networkFirst(request, SHELL_CACHE, { ignoreSearch: true }));

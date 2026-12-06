@@ -59,12 +59,15 @@ ${script_tags}</head>
         <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
         <a class="tab" href="severe.html"><svg data-icon="alert"></svg><span>Severe Weather</span></a>
         <a class="tab" href="wildfires.html"><svg data-icon="flame"></svg><span>Wildfires</span></a>
-        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Seismic</span></a>
+        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Quakes &amp; Volcanoes</span></a>
+        <a class="tab" href="water.html"><svg data-icon="droplets"></svg><span>Water</span></a>
         <a class="tab" href="air.html"><svg data-icon="wind"></svg><span>Air</span></a>
+        <a class="tab" href="climate.html"><svg data-icon="thermometer"></svg><span>Climate</span></a>
         <a class="tab" href="events.html"><svg data-icon="map"></svg><span>Natural Events</span></a>
         <a class="tab" href="aurora.html"><svg data-icon="sun"></svg><span>Aurora</span></a>
+        <a class="tab" href="sky.html"><svg data-icon="moon"></svg><span>Sky</span></a>
         <a class="tab" href="ocean.html"><svg data-icon="waves"></svg><span>Ocean</span></a>
-        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>ISS</span></a>
+        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>Satellites</span></a>
         <a class="tab" href="about.html"><svg data-icon="info"></svg><span>About</span></a>
       </nav>
       <a class="btn btn-secondary login-btn" href="login.html"><svg data-icon="user"></svg><span>Log in</span></a>
@@ -78,7 +81,7 @@ $(cat)
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>The Nerd Map · Live environmental data from public sources</span>
-      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
+      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, US Drought Monitor, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
     </div>
   </footer>
 </body>
@@ -140,7 +143,7 @@ src() { echo "<a href=\"$1\" $EXT>$2</a>"; }
 # Weather
 # --------------------------------------------------------------------------
 page index.html "Weather" "Current conditions, hourly outlook, 7-day forecast, humidity and live radar for anywhere on Earth." "charts.js weather.js" yes <<EOF
-$(head_block "Live conditions" "Weather" "Current conditions, a 24-hour outlook, a 7-day forecast and humidity for anywhere on Earth, with live radar, satellite and humidity map layers." "$(src https://open-meteo.com/ Open-Meteo)$(src https://www.rainviewer.com/ RainViewer)$(src https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api "NASA GIBS")")
+$(head_block "Live conditions" "Weather" "Current conditions, a 24-hour outlook, a 7-day forecast, humidity and snow for anywhere on Earth, with live radar, satellite, humidity and snow-depth map layers." "$(src https://open-meteo.com/ Open-Meteo)$(src https://www.rainviewer.com/ RainViewer)$(src https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api "NASA GIBS")")
 
     <div class="dashboard">
       <div class="stack">
@@ -164,12 +167,18 @@ $LOCATION_PANEL
             <label class="switch"><input type="checkbox" id="toggleRadar" disabled> Precipitation radar</label>
             <label class="switch"><input type="checkbox" id="toggleClouds" disabled> Satellite (clouds)</label>
             <label class="switch"><input type="checkbox" id="toggleHumidity"> Humidity (regional)</label>
+            <label class="switch"><input type="checkbox" id="toggleSnowGrid"> Snow depth (regional)</label>
             <p id="layerNote" class="map-card-note">Loading layers…</p>
           </div>
           <div id="humidityLegendCard" class="map-card" hidden>
             <div class="map-card-title">Relative humidity (%)</div>
             <div id="humidityLegend"></div>
             <p id="humidityNote" class="map-card-note">Pick a location to map humidity around it.</p>
+          </div>
+          <div id="snowLegendCard" class="map-card" hidden>
+            <div class="map-card-title">Snow depth (<span id="snowLegendUnit">in</span>)</div>
+            <div id="snowLegend"></div>
+            <p id="snowNote" class="map-card-note">Pick a location to map snow depth around it.</p>
           </div>
         </div>
         <div id="radarPlayer" class="map-card radar-player is-disabled" hidden>
@@ -219,13 +228,26 @@ $LOCATION_PANEL
         <div id="humidityChart">$(empty droplet "The humidity trend appears once you pick a location.")</div>
       </section>
     </div>
+
+    <div class="row">
+      <section class="panel" aria-labelledby="snowHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="snowHeading">Snow</h2>
+            <p class="panel-sub">Snow on the ground and new snowfall expected each day</p>
+          </div>
+        </div>
+        <div id="snowStats" class="stat-grid snow-stats"></div>
+        <div id="snowChart">$(empty snowflake "The snow forecast appears once you pick a location.")</div>
+      </section>
+    </div>
 EOF
 
 # --------------------------------------------------------------------------
 # Air quality
 # --------------------------------------------------------------------------
-page air.html "Air Quality" "Current US Air Quality Index, pollutant levels and a 24-hour AQI forecast for any location." "charts.js air.js" yes <<EOF
-$(head_block "Live conditions" "Air quality" "The US Air Quality Index, the pollutants behind it and what to expect over the next 24 hours." "$(src https://open-meteo.com/en/docs/air-quality-api "Open-Meteo Air Quality")")
+page air.html "Air Quality" "Current US Air Quality Index, pollutant levels, a 24-hour AQI forecast and a pollen forecast for any location." "charts.js air.js" yes <<EOF
+$(head_block "Live conditions" "Air quality" "The US Air Quality Index, the pollutants behind it, what to expect over the next 24 hours and the pollen forecast." "$(src https://open-meteo.com/en/docs/air-quality-api "Open-Meteo Air Quality")")
 
     <div class="dashboard">
       <div class="stack">
@@ -268,6 +290,18 @@ $LOCATION_PANEL
         <div id="aqiChart">$(empty clock "The AQI forecast appears once you pick a location.")</div>
       </section>
     </div>
+
+    <div class="row">
+      <section class="panel" aria-labelledby="pollenHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="pollenHeading">Pollen</h2>
+            <p class="panel-sub">Expected peak level for each plant over the next 4 days (Europe only)</p>
+          </div>
+        </div>
+        <div id="pollenOut">$(empty flower "The pollen forecast appears once you pick a location.")</div>
+      </section>
+    </div>
 EOF
 
 # --------------------------------------------------------------------------
@@ -294,7 +328,7 @@ EOF
 # Severe weather
 # --------------------------------------------------------------------------
 page severe.html "Severe Weather" "Active National Weather Service warnings, watches and advisories across the US, plus tropical storms and hurricanes." "severe.js" yes <<EOF
-$(head_block "Updated continuously" "Severe weather" "Active National Weather Service warnings, watches and advisories across the US, plus tropical storms and hurricanes tracked by the National Hurricane Center." "$(src https://www.weather.gov/ NWS)$(src https://www.nhc.noaa.gov/ NHC)")
+$(head_block "Updated continuously" "Severe weather" "Active National Weather Service warnings, watches and advisories across the US, tropical storms and hurricanes tracked by the National Hurricane Center, and today's thunderstorm outlook." "$(src https://www.weather.gov/ NWS)$(src https://www.nhc.noaa.gov/ NHC)$(src https://www.spc.noaa.gov/ SPC)")
 
     <div id="alertStats" class="kpis" aria-live="polite">
       <div class="stat"><div class="stat-label">Warnings</div><div class="stat-value">—</div></div>
@@ -333,12 +367,18 @@ $LOCATION_PANEL
             <div class="map-card-title">Layers</div>
             <label class="switch"><input type="checkbox" id="toggleTropical" checked> Tropical storms</label>
             <label class="switch"><input type="checkbox" id="toggleMarine"> Marine alerts</label>
+            <label class="switch"><input type="checkbox" id="toggleOutlook"> Thunderstorm outlook (today)</label>
             <p id="tropicalNote" class="map-card-note">Checking for tropical storms…</p>
             <p id="wxStatus" class="map-card-note">Loading alerts…</p>
           </div>
           <div class="map-card">
             <div class="map-card-title">Legend</div>
             <div id="alertLegend"></div>
+          </div>
+          <div id="outlookCard" class="map-card" hidden>
+            <div class="map-card-title">Thunderstorm outlook</div>
+            <div id="outlookLegend"></div>
+            <p id="outlookNote" class="map-card-note">Loading today's outlook…</p>
           </div>
         </div>
       </section>
@@ -501,8 +541,8 @@ EOF
 # --------------------------------------------------------------------------
 # ISS
 # --------------------------------------------------------------------------
-page iss.html "ISS Tracker" "Where the International Space Station is right now, its orbit path, and when it passes over you." "https://cdnjs.cloudflare.com/ajax/libs/satellite.js/5.0.0/satellite.min.js iss.js" yes <<EOF
-$(head_block "Live, updated every second" "ISS tracker" "Where the International Space Station is right now, where it's heading, and when you can see it pass over your location." "$(src https://celestrak.org/ CelesTrak)")
+page iss.html "Satellite Tracker" "Where the ISS, Tiangong, Hubble and other satellites are right now, their orbits, when they pass over you, and the Starlink constellation." "https://cdnjs.cloudflare.com/ajax/libs/satellite.js/5.0.0/satellite.min.js iss.js" yes <<EOF
+$(head_block "Live, updated every second" "Satellite tracker" "Where the International Space Station and other satellites are right now, where they're heading, when you can see them pass over your location, and the whole Starlink constellation." "$(src https://celestrak.org/ CelesTrak)")
 
     <div id="issStats" class="kpis" aria-live="off">
       <div class="stat"><div class="stat-label">Altitude</div><div class="stat-value">—</div></div>
@@ -521,7 +561,7 @@ $LOCATION_PANEL
               <p id="passSub" class="panel-sub">Next 3 days</p>
             </div>
           </div>
-          <div id="passList">$(empty map-pin "Choose a location to see when the ISS passes over.")</div>
+          <div id="passList">$(empty map-pin "Choose a location to see when the satellite passes over.")</div>
         </section>
       </div>
 
@@ -530,10 +570,14 @@ $LOCATION_PANEL
         <div class="map-overlay">
           <div class="map-card">
             <div class="map-card-title">Tracking</div>
-            <label class="switch"><input type="checkbox" id="toggleFollow" checked> Follow the ISS</label>
+            <label class="select-field"><span class="visually-hidden">Satellite</span><select id="satSelect" aria-label="Satellite to track"></select></label>
+            <p id="satAbout" class="map-card-note"></p>
+            <label class="switch"><input type="checkbox" id="toggleFollow" checked> <span id="followLabel">Follow the ISS</span></label>
+            <label class="switch"><input type="checkbox" id="toggleStarlink"> Starlink constellation</label>
+            <p id="starlinkNote" class="map-card-note"></p>
             <div class="legend-row" style="margin-top:10px"><span class="swatch" style="background:#c0612a"></span>Next 95 minutes</div>
             <div class="legend-row"><span class="swatch" style="background:#5b8fc4"></span>Last 45 minutes</div>
-            <div class="legend-row"><span class="swatch" style="background:rgba(192,97,42,.15);box-shadow:inset 0 0 0 1px #c0612a"></span>Can see the ISS now</div>
+            <div class="legend-row"><span class="swatch" style="background:rgba(192,97,42,.15);box-shadow:inset 0 0 0 1px #c0612a"></span><span id="seeLabel">Can see the ISS now</span></div>
             <p id="issNote" class="map-card-note">Loading orbit data…</p>
           </div>
         </div>
@@ -586,8 +630,8 @@ EOF
 # --------------------------------------------------------------------------
 # Seismic
 # --------------------------------------------------------------------------
-page seismic.html "Seismic" "Magnitude 2.5+ earthquakes worldwide from the past day and week, sized by magnitude and colored by depth." "seismic.js" yes <<EOF
-$(head_block "Near real time" "Seismic activity" "Magnitude 2.5 and stronger earthquakes around the world, sized by magnitude and colored by depth. Click any point for details." "$(src https://earthquake.usgs.gov/fdsnws/event/1/ USGS)")
+page seismic.html "Seismic" "Magnitude 2.5+ earthquakes worldwide, US volcano alert levels and tsunami alerts." "seismic.js" yes <<EOF
+$(head_block "Near real time" "Earthquakes, volcanoes &amp; tsunamis" "Magnitude 2.5 and stronger earthquakes around the world, sized by magnitude and colored by depth, plus the alert level of every US volcano and any active tsunami alerts. Click any point for details." "$(src https://earthquake.usgs.gov/fdsnws/event/1/ "USGS Earthquakes")$(src https://www.usgs.gov/programs/VHP "USGS Volcanoes")$(src https://www.tsunami.gov/ "NWS Tsunami")")
 
     <div id="quakeStats" class="kpis" aria-live="polite">
       <div class="stat"><div class="stat-label">Past 24 hours</div><div class="stat-value">—</div></div>
@@ -608,6 +652,15 @@ $LOCATION_PANEL
           </div>
           <div id="quakeList">$(empty activity "Loading earthquakes…")</div>
         </section>
+        <section class="panel" aria-labelledby="hazardHeading">
+          <div class="panel-head">
+            <div>
+              <h2 id="hazardHeading">Volcano &amp; tsunami alerts</h2>
+              <p id="hazardSub" class="panel-sub">Loading…</p>
+            </div>
+          </div>
+          <div id="hazardList">$(empty mountain "Loading volcano and tsunami alerts…")</div>
+        </section>
       </div>
 
       <section class="panel map-panel" aria-label="Earthquake map">
@@ -622,7 +675,211 @@ $LOCATION_PANEL
             <div class="map-card-title">Depth</div>
             <div id="depthLegend"></div>
           </div>
+          <div class="map-card">
+            <div class="map-card-title">US volcanoes</div>
+            <label class="switch"><input type="checkbox" id="toggleVolcanoes" checked> Show volcanoes</label>
+            <div id="volcanoLegend" style="margin-top:8px"></div>
+          </div>
         </div>
+      </section>
+    </div>
+EOF
+
+# --------------------------------------------------------------------------
+# Water (rivers, flooding, drought)
+# --------------------------------------------------------------------------
+page water.html "Water" "River levels and flooding at NWS gauges across the US, the nearest river to you, and the US Drought Monitor." "charts.js water.js" yes <<EOF
+$(head_block "Updated every 15 minutes" "Rivers, floods &amp; drought" "Every US river gauge at or above flood stage, the level and forecast of the river nearest you, and where the country is too dry, from the weekly US Drought Monitor." "$(src https://water.noaa.gov/ "NOAA National Water Prediction Service")$(src https://droughtmonitor.unl.edu/ "US Drought Monitor")")
+
+    <div id="waterStats" class="kpis" aria-live="polite"></div>
+
+    <div class="dashboard">
+      <div class="stack">
+$LOCATION_PANEL
+        <section class="panel" aria-labelledby="gaugeHeading">
+          <div class="panel-head">
+            <div>
+              <h2 id="gaugeHeading">Nearest river gauge</h2>
+              <p class="panel-sub">The closest NWS gauge with a current reading</p>
+            </div>
+          </div>
+          <div id="gaugeOut">$(empty map-pin "Choose a location to find its nearest river gauge.")</div>
+        </section>
+        <section class="panel" aria-labelledby="droughtHeading">
+          <div class="panel-head"><h2 id="droughtHeading">Drought here</h2></div>
+          <div id="droughtOut">$(empty map-pin "Choose a location to see its drought status.")</div>
+        </section>
+      </div>
+
+      <section class="panel map-panel" aria-label="Flooding and drought map">
+        <div id="map"></div>
+        <div class="map-overlay">
+          <div class="map-card">
+            <div class="map-card-title">River gauges</div>
+            <label class="switch"><input type="checkbox" id="toggleFloods" checked> Flooding gauges</label>
+            <div id="floodLegend" style="margin-top:8px"></div>
+            <p id="waterStatus" class="map-card-note">Loading river gauges…</p>
+          </div>
+          <div class="map-card">
+            <label class="switch"><input type="checkbox" id="toggleDrought" checked> Drought</label>
+            <div id="droughtCard">
+              <div id="droughtLegend" style="margin-top:8px"></div>
+              <p id="droughtNote" class="map-card-note">Loading the drought map…</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="row row-2">
+      <section class="panel" aria-labelledby="hydroHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="hydroHeading">River level</h2>
+            <p id="hydroSub" class="panel-sub">Past 7 days and the official forecast, with flood stages</p>
+          </div>
+        </div>
+        <div id="hydroChart">$(empty droplet "River levels appear once you pick a US location.")</div>
+      </section>
+
+      <section class="panel" aria-labelledby="floodListHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="floodListHeading">Flooding now</h2>
+            <p class="panel-sub">Most serious first. Click one to zoom to it.</p>
+          </div>
+        </div>
+        <div id="floodList">$(empty droplet "Loading river gauges…")</div>
+      </section>
+    </div>
+EOF
+
+# --------------------------------------------------------------------------
+# Climate
+# --------------------------------------------------------------------------
+page climate.html "Climate" "How recent weather compares with the 1991–2020 normal, record highs and lows for today's date, and the long-term warming trend anywhere on Earth." "charts.js climate.js" no <<EOF
+$(head_block "Updated daily" "Climate" "How the last few weeks compare with the 1991–2020 normal, the records for today's date, and how average temperatures have changed since 1950, for anywhere on Earth." "$(src https://open-meteo.com/en/docs/historical-weather-api "Open-Meteo Historical (ERA5)")")
+
+    <div id="climateStats" class="kpis" aria-live="polite">
+      <div class="stat"><div class="stat-label">Last 30 days</div><div class="stat-value">—</div><div class="stat-note">Set a location to see</div></div>
+      <div class="stat"><div class="stat-label">Precipitation, 30 days</div><div class="stat-value">—</div><div class="stat-note">Set a location to see</div></div>
+      <div class="stat"><div class="stat-label">Record high today</div><div class="stat-value">—</div><div class="stat-note">Set a location to see</div></div>
+      <div class="stat"><div class="stat-label">Record low today</div><div class="stat-value">—</div><div class="stat-note">Set a location to see</div></div>
+    </div>
+
+    <div class="row row-2" style="margin-top:0">
+$LOCATION_PANEL
+      <section class="panel" aria-labelledby="historyHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="historyHeading">This date in history</h2>
+            <p id="historySub" class="panel-sub">Records for today's date</p>
+          </div>
+        </div>
+        <p id="climatePlace" class="visually-hidden" aria-live="polite"></p>
+        <div id="historyOut">$(empty clock "Choose a location to see its records for today's date.")</div>
+      </section>
+    </div>
+
+    <div class="row">
+      <section class="panel" aria-labelledby="recentHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="recentHeading">Last 60 days vs normal</h2>
+            <p id="recentSub" class="panel-sub">Daily high (solid) against the 1991–2020 normal high (dashed)</p>
+          </div>
+        </div>
+        <div id="recentChart">$(empty thermometer "The comparison appears once you pick a location.")</div>
+      </section>
+    </div>
+
+    <div class="row">
+      <section class="panel" aria-labelledby="trendHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="trendHeading">Long-term trend</h2>
+            <p id="trendSub" class="panel-sub">Average temperature each year since 1950</p>
+          </div>
+        </div>
+        <div id="trendChart">$(empty thermometer "The trend appears once you pick a location.")</div>
+      </section>
+    </div>
+    <p class="updated">Values come from the ERA5 reanalysis (about 25&nbsp;km grid), a model rebuild of past weather, so they can differ from a local weather station's official records.</p>
+EOF
+
+# --------------------------------------------------------------------------
+# Sky (sun, moon, planets, meteor showers)
+# --------------------------------------------------------------------------
+page sky.html "Sky" "Sunrise, sunset and twilight times, the moon phase, planets visible tonight, upcoming meteor showers and the day/night line." "charts.js https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js sky.js" yes <<EOF
+$(head_block "Computed live" "Sky" "Sunrise, sunset and twilight, the moon's phase, which planets you can see tonight, the next meteor showers, and where on Earth it's day and night right now." "$(src https://github.com/cosinekitty/astronomy "Astronomy Engine")$(src https://open-meteo.com/ Open-Meteo)")
+
+    <div id="skyStats" class="kpis" aria-live="polite"></div>
+
+    <div class="dashboard">
+      <div class="stack">
+$LOCATION_PANEL
+        <section class="panel" aria-labelledby="sunHeading">
+          <div class="panel-head">
+            <div>
+              <h2 id="sunHeading">Sun &amp; twilight</h2>
+              <p id="sunSub" class="panel-sub">Today, local time</p>
+            </div>
+          </div>
+          <div id="sunTimes">$(empty sunrise "Choose a location to see today's sun times.")</div>
+        </section>
+      </div>
+
+      <section class="panel map-panel" aria-label="Day and night map">
+        <div id="map"></div>
+        <div class="map-overlay">
+          <div class="map-card">
+            <div class="map-card-title">Day and night</div>
+            <div class="legend-row"><span class="swatch" style="background:rgba(2,8,20,.2);box-shadow:inset 0 0 0 1px var(--border-strong)"></span>Twilight</div>
+            <div class="legend-row"><span class="swatch" style="background:rgba(2,8,20,.6);box-shadow:inset 0 0 0 1px var(--border-strong)"></span>Night</div>
+            <div class="legend-row"><span class="sky-swatch sun"><svg data-icon="sun"></svg></span>Sun overhead</div>
+            <div class="legend-row"><span class="sky-swatch moon"><svg data-icon="moon"></svg></span>Moon overhead</div>
+            <p id="skyNote" class="map-card-note">Computing…</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="row row-2">
+      <section class="panel" aria-labelledby="moonHeading">
+        <div class="panel-head"><h2 id="moonHeading">Moon</h2></div>
+        <div id="moonOut">$(empty moon "Choose a location to see moonrise and moonset.")</div>
+      </section>
+
+      <section class="panel" aria-labelledby="planetsHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="planetsHeading">Planets tonight</h2>
+            <p class="panel-sub">Naked-eye planets above 10° while the sky is dark</p>
+          </div>
+        </div>
+        <div id="planetsOut">$(empty moon "Choose a location to see tonight's planets.")</div>
+      </section>
+    </div>
+
+    <div class="row row-2">
+      <section class="panel" aria-labelledby="cloudHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="cloudHeading">Stargazing tonight</h2>
+            <p id="cloudSub" class="panel-sub">Cloud cover from dusk to dawn</p>
+          </div>
+        </div>
+        <div id="cloudChart">$(empty cloud "Tonight's cloud cover appears once you pick a location.")</div>
+      </section>
+
+      <section class="panel" aria-labelledby="showersHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="showersHeading">Meteor showers</h2>
+            <p class="panel-sub">The next six peaks, and how much the moon will wash them out</p>
+          </div>
+        </div>
+        <div id="showersOut">$(empty star "Loading…")</div>
       </section>
     </div>
 EOF
@@ -680,15 +937,18 @@ page about.html "About" "What The Nerd Map is, where its data comes from and how
         <section class="panel" aria-labelledby="exploreHeading">
           <div class="panel-head"><h2 id="exploreHeading">What you can explore</h2></div>
           <div class="feature-grid">
-$(feature index.html cloud-sun Weather "Conditions, 24-hour and 7-day forecasts, humidity, and radar, satellite and humidity map layers.")
+$(feature index.html cloud-sun Weather "Conditions, 24-hour and 7-day forecasts, humidity, snow, and radar, satellite, humidity and snow map layers.")
 $(feature wildfires.html flame Wildfires "Active US fire perimeters with size, containment and distance from you.")
-$(feature seismic.html activity Seismic "M2.5+ earthquakes worldwide from the past day or week.")
-$(feature air.html wind Air "The US Air Quality Index, pollutant levels and a 24-hour AQI forecast.")
-$(feature severe.html alert "Severe Weather" "US warnings, watches and advisories, plus hurricane tracks and cones.")
+$(feature seismic.html activity "Quakes &amp; Volcanoes" "M2.5+ earthquakes worldwide, US volcano alert levels and tsunami alerts.")
+$(feature water.html droplets Water "River levels and flooding at US gauges, the river nearest you, and drought.")
+$(feature air.html wind Air "The US Air Quality Index, pollutant levels, a 24-hour AQI forecast and pollen.")
+$(feature climate.html thermometer Climate "Recent weather vs normal, records for today's date and the warming trend since 1950.")
+$(feature severe.html alert "Severe Weather" "US warnings, watches and advisories, hurricane tracks and today's thunderstorm outlook.")
 $(feature events.html map "Natural Events" "Storms, wildfires, volcanoes, icebergs and more, worldwide.")
 $(feature aurora.html sun "Aurora" "Where the northern lights may be visible, plus the Kp forecast.")
+$(feature sky.html moon Sky "Sun and twilight times, moon phase, planets tonight, meteor showers and the day/night line.")
 $(feature ocean.html waves "Ocean" "Tide times from the nearest NOAA station, plus waves and sea temperature.")
-$(feature iss.html satellite "ISS" "Where the space station is now, and when it passes over you.")
+$(feature iss.html satellite "Satellites" "Where the ISS, Hubble and other satellites are now, when they pass over you, and Starlink.")
           </div>
         </section>
 
@@ -700,8 +960,8 @@ $(feature iss.html satellite "ISS" "Where the space station is now, and when it 
             </div>
           </div>
           <div class="source-list">
-$(source_card cloud-sun https://open-meteo.com/ "Open-Meteo Forecast API" "An open-source weather API that blends forecast models from national weather services, including NOAA's GFS and HRRR in the US, ECMWF and Germany's DWD, into one consistent forecast. Data is licensed CC&nbsp;BY&nbsp;4.0." "Weather" "Worldwide" "Current conditions every 15 minutes; forecast models refresh hourly to every few hours")
-$(source_card wind https://open-meteo.com/en/docs/air-quality-api "Open-Meteo Air Quality API" "Air-pollution forecasts from the Copernicus Atmosphere Monitoring Service (CAMS), the European Union's atmospheric monitoring program. The US AQI is calculated from the pollutant concentrations using EPA breakpoints." "Air" "Worldwide (about 45&nbsp;km grid; 11&nbsp;km in Europe)" "Hourly values; forecasts refresh several times a day")
+$(source_card cloud-sun https://open-meteo.com/ "Open-Meteo Forecast API" "An open-source weather API that blends forecast models from national weather services, including NOAA's GFS and HRRR in the US, ECMWF and Germany's DWD, into one consistent forecast. Data is licensed CC&nbsp;BY&nbsp;4.0." "Weather (including snow), Sky (cloud cover)" "Worldwide" "Current conditions every 15 minutes; forecast models refresh hourly to every few hours")
+$(source_card wind https://open-meteo.com/en/docs/air-quality-api "Open-Meteo Air Quality API" "Air-pollution and pollen forecasts from the Copernicus Atmosphere Monitoring Service (CAMS), the European Union's atmospheric monitoring program. The US AQI is calculated from the pollutant concentrations using EPA breakpoints." "Air" "Worldwide (about 45&nbsp;km grid; 11&nbsp;km in Europe). Pollen: Europe only" "Hourly values; forecasts refresh several times a day")
 $(source_card search https://open-meteo.com/en/docs/geocoding-api "Open-Meteo Geocoding API" "Powers the city search box. Place names and coordinates come from the GeoNames geographical database." "Every map page" "Worldwide" "Static reference data")
 $(source_card rain https://www.rainviewer.com/api.html "RainViewer" "A global precipitation radar mosaic assembled from weather radars run by national meteorological services around the world." "Weather (radar layer)" "Regions with weather radar" "Every 10 minutes")
 $(source_card satellite https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api "NASA GIBS · NOAA GOES-East" "NASA's Global Imagery Browse Services provides GeoColor imagery from NOAA's GOES-East satellite: true color by day, infrared cloud imagery by night." "Weather (satellite layer)" "North and South America" "Every 10 minutes; the newest frame is usually 30–60 minutes old")
@@ -712,7 +972,14 @@ $(source_card map https://eonet.gsfc.nasa.gov/ "NASA EONET" "The Earth Observato
 $(source_card sun https://www.swpc.noaa.gov/ "NOAA Space Weather Prediction Center" "The OVATION aurora model's probability of aurora overhead, plus the observed and forecast planetary Kp index of geomagnetic activity." "Aurora" "Worldwide (both hemispheres)" "Aurora every ~30 minutes; Kp every 3 hours")
 $(source_card waves https://tidesandcurrents.noaa.gov/ "NOAA Tides &amp; Currents" "Tide predictions (high and low times and heights, plus a 30-minute tide curve where the station publishes one) for about 3,500 tide stations, from NOAA's Center for Operational Oceanographic Products and Services." "Ocean" "US coasts and territories" "Predictions are computed years ahead; the station list is cached for a week")
 $(source_card wind https://open-meteo.com/en/docs/marine-weather-api "Open-Meteo Marine" "Wave height, period and direction, swell and sea surface temperature from ocean wave models (including ECMWF and NOAA WaveWatch III). For inland locations the nearest tide station's coast is used." "Ocean" "Worldwide oceans and coasts" "Hourly")
-$(source_card satellite https://celestrak.org/ "CelesTrak" "The ISS's current orbital elements (a two-line element set). Position, ground track and passes are then computed in your browser with the open-source satellite.js library (SGP4). wheretheiss.at is used as a backup source." "ISS" "Worldwide" "Orbit data a few times a day; position every second")
+$(source_card satellite https://celestrak.org/ "CelesTrak" "Current orbital elements (two-line element sets) for the ISS, the other tracked satellites and the Starlink constellation. Positions, ground tracks and passes are then computed in your browser with the open-source satellite.js library (SGP4). wheretheiss.at is a backup source for the ISS." "Satellites" "Worldwide" "Orbit data a few times a day; positions every second")
+$(source_card droplets https://water.noaa.gov/ "NOAA National Water Prediction Service" "Observed river levels and flood categories at about 13,000 NWS river gauges (from NOAA's river gauge map service), plus each gauge's flood stages, recent readings and official forecast from the NWPS API." "Water" "United States" "Gauges report every 15–60 minutes; forecasts are issued once or more a day")
+$(source_card sun https://droughtmonitor.unl.edu/ "US Drought Monitor" "The weekly map of drought conditions produced by the National Drought Mitigation Center, USDA and NOAA, loaded from Esri's hosted copy of the official map." "Water" "United States and territories" "Every Thursday")
+$(source_card mountain https://www.usgs.gov/programs/VHP "USGS Volcano Hazards Program" "The location and current alert level (Normal, Advisory, Watch or Warning) of every US volcano, from the USGS volcano observatories." "Quakes &amp; Volcanoes" "United States" "As observatories issue notices")
+$(source_card waves https://www.tsunami.gov/ "NWS Tsunami Warning Centers" "Active tsunami warnings, watches and advisories for US coasts, from the api.weather.gov alerts API." "Quakes &amp; Volcanoes" "US coasts and territories" "Within minutes of an event")
+$(source_card storm https://www.spc.noaa.gov/ "NOAA Storm Prediction Center" "Today's categorical convective outlook: where thunderstorms, and severe thunderstorms, are expected." "Severe Weather" "Contiguous United States" "Several times a day")
+$(source_card thermometer https://open-meteo.com/en/docs/historical-weather-api "Open-Meteo Historical Weather API" "Daily highs, lows and precipitation since 1950 from the ECMWF ERA5 reanalysis. The 1991–2020 normals, records and trends are calculated in your browser." "Climate" "Worldwide (about 25&nbsp;km grid)" "Daily, about 5 days behind")
+$(source_card moon https://github.com/cosinekitty/astronomy "Astronomy Engine" "An open-source astronomy library that computes sun, moon and planet positions, rise and set times, twilight and moon phases in your browser to within about an arcminute." "Sky" "Worldwide" "Computed live")
 $(source_card activity https://earthquake.usgs.gov/fdsnws/event/1/ "USGS Earthquake Hazards Program" "The U.S. Geological Survey's earthquake catalog, combining the USGS network with contributing seismic networks worldwide." "Seismic" "Worldwide, magnitude 2.5 and above" "Near real time, typically within minutes")
           </div>
         </section>
@@ -728,7 +995,7 @@ $(source_card map-pin https://leafletjs.com/ "Leaflet" "The open-source JavaScri
 
         <div class="row row-2" style="margin-top:0">
           <div class="callout"><svg data-icon="shield"></svg><p><strong>Your location stays on your device.</strong> When you search for a city or share your location, it's saved in your browser so every page opens on the same place. Saved places and your °F/°C choice are stored the same way. Its coordinates are only sent to the services listed above, to fetch readings and map tiles, and they appear in the page address so you can share a link; anyone you send a link to sees that place. The Nerd Map has no accounts and no analytics.</p></div>
-          <div class="callout warning"><svg data-icon="alert"></svg><p><strong>Not for emergency use.</strong> Data can be delayed, incomplete or based on models. For warnings and safety decisions, rely on official sources such as <a href="https://www.weather.gov/" $EXT>weather.gov</a>, <a href="https://www.airnow.gov/" $EXT>AirNow</a>, <a href="https://inciweb.wildfire.gov/" $EXT>InciWeb</a> and the <a href="https://earthquake.usgs.gov/" $EXT>USGS</a>.</p></div>
+          <div class="callout warning"><svg data-icon="alert"></svg><p><strong>Not for emergency use.</strong> Data can be delayed, incomplete or based on models. For warnings and safety decisions, rely on official sources such as <a href="https://www.weather.gov/" $EXT>weather.gov</a>, <a href="https://www.airnow.gov/" $EXT>AirNow</a>, <a href="https://inciweb.wildfire.gov/" $EXT>InciWeb</a>, <a href="https://water.noaa.gov/" $EXT>water.noaa.gov</a> and the <a href="https://earthquake.usgs.gov/" $EXT>USGS</a>.</p></div>
         </div>
       </div>
     </div>

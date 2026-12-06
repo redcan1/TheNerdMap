@@ -377,7 +377,7 @@ a {
   color: var(--good);
 }
 
-/* Ten tabs: text only (icons made the row wider than the space beside the logo) */
+/* Many tabs: text only (icons made the row wider than the space beside the logo) */
 .tabs .tab .icon {
   display: none;
 }
@@ -2116,4 +2116,135 @@ main:focus {
 .placeholder-icon .icon {
   width: 26px;
   height: 26px;
+}
+
+/* ==========================================================================
+   Added with the Water, Climate, Sky and Satellites pages
+   ========================================================================== */
+.level-tag.bad {
+  background: var(--surface-sunken);
+  color: var(--muted);
+}
+
+/* Two-column lists: label on the left, value on the right */
+.list.compact .list-item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 7px 8px;
+}
+
+.snow-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 14px;
+}
+
+@media (max-width: 560px) {
+  .snow-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Pollen table */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.data-table thead th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.data-table tbody th {
+  font-weight: 600;
+}
+
+.data-table tbody th .list-meta {
+  display: block;
+  font-weight: 400;
+}
+
+.data-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* Volcano triangles (Seismic) */
+.volcano-icon {
+  background: none;
+  border: 0;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+/* Sun and moon markers (Sky) */
+.sky-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface), var(--shadow);
+}
+
+.sky-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.sky-icon.sun,
+.sky-swatch.sun {
+  background: #f2b705;
+  color: #3a2a00;
+}
+
+.sky-icon.moon,
+.sky-swatch.moon {
+  background: #dfe5ee;
+  color: #33415a;
+}
+
+.sky-swatch {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.sky-swatch .icon {
+  width: 11px;
+  height: 11px;
+}
+
+:root {
+  --moon-lit: #e9edf3;
+  --moon-dark: #3a4556;
+}
+
+.moon-svg {
+  flex: none;
+}
+
+/* Satellite picker (Satellites) */
+.select-field select {
+  width: 100%;
+  margin: 2px 0 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
 }

@@ -1,5 +1,5 @@
 // charts.js — tiny dependency-free SVG charts (line + bar) with hover tooltips.
-// Used by the Humidity and Air pages. Requires common.js.
+// Used by the Weather, Air, Aurora, Ocean, Water and Climate pages. Requires common.js.
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -29,6 +29,9 @@ function roundedTopBar(x, y, w, h, r = 4) {
  *   formatNote  datum -> tooltip second line
  *   labelEvery  show every Nth x label
  *   ariaLabel   accessible description of the chart
+ *   refLines    [{ value, label, color }] dashed horizontal lines (e.g. flood stage)
+ *   dashFrom    line charts: draw the line dashed from this index on (e.g. a forecast)
+ *   compare     line charts: [{ value }] a second, dashed series (e.g. a normal) in compareColor
  */
 function mountChart(container, options) {
   container._chartOptions = options;
@@ -60,6 +63,11 @@ function drawChart(container) {
     labelEvery = 3,
     ariaLabel = "",
     height = 220,
+    refLines = [],
+    dashFrom = null,
+    compare = null,
+    compareColor = "var(--muted)",
+    formatTick = (t) => t,
   } = container._chartOptions;
 
   container.classList.add("chart");
@@ -83,8 +91,31 @@ function drawChart(container) {
       svgEl("line", { class: t === yMin ? "baseline" : "grid-line", x1: m.left, x2: width - m.right, y1: y(t), y2: y(t) })
     );
     const label = svgEl("text", { class: "tick", x: m.left - 8, y: y(t) + 4, "text-anchor": "end" });
-    label.textContent = t;
+    label.textContent = formatTick(t);
     svg.append(label);
+  }
+
+  // Reference lines (drawn under the data). Labels that would overlap the one above are dropped.
+  let lastLabelY = -Infinity;
+  for (const ref of [...refLines].sort((a, b) => b.value - a.value)) {
+    if (ref.value < yMin || ref.value > yMax) continue;
+    svg.append(
+      svgEl("line", {
+        x1: m.left,
+        x2: width - m.right,
+        y1: y(ref.value),
+        y2: y(ref.value),
+        stroke: ref.color || "var(--muted)",
+        "stroke-width": 1.5,
+        "stroke-dasharray": "5 4",
+      })
+    );
+    if (ref.label && y(ref.value) - lastLabelY >= 13) {
+      lastLabelY = y(ref.value);
+      const text = svgEl("text", { class: "tick", x: width - m.right - 4, y: y(ref.value) - 4, "text-anchor": "end", fill: ref.color || "currentColor" });
+      text.textContent = ref.label;
+      svg.append(text);
+    }
   }
 
   // X labels
@@ -109,6 +140,21 @@ function drawChart(container) {
       }),
       svgEl("path", { d: line, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" })
     );
+    if (dashFrom != null && dashFrom > 0 && dashFrom < points.length) {
+      // Repaint the tail dashed over a surface-coloured gap so it reads as a different kind of data.
+      const tail = points.slice(dashFrom - 1).map(([px, py], i) => `${i ? "L" : "M"}${px},${py}`).join("");
+      svg.append(
+        svgEl("path", { d: tail, fill: "none", stroke: "var(--surface)", "stroke-width": 3 }),
+        svgEl("path", { d: tail, fill: "none", stroke: color, "stroke-width": 2, "stroke-dasharray": "5 4" })
+      );
+    }
+    if (compare?.length) {
+      const cmp = compare
+        .map((d, i) => (d && d.value != null ? [xCenter(i), y(d.value)] : null))
+        .map((pt, i, arr) => (pt ? `${i && arr[i - 1] ? "L" : "M"}${pt[0]},${pt[1]}` : ""))
+        .join("");
+      svg.append(svgEl("path", { d: cmp, fill: "none", stroke: compareColor, "stroke-width": 1.5, "stroke-dasharray": "4 4" }));
+    }
   } else {
     const gap = Math.min(2, step * 0.2); // 2px surface gap between bars
     data.forEach((d, i) => {

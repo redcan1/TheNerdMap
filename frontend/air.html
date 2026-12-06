@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Air Quality · The Nerd Map</title>
-  <meta name="description" content="Current US Air Quality Index, pollutant levels and a 24-hour AQI forecast for any location.">
+  <meta name="description" content="Current US Air Quality Index, pollutant levels, a 24-hour AQI forecast and a pollen forecast for any location.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -33,12 +33,15 @@
         <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
         <a class="tab" href="severe.html"><svg data-icon="alert"></svg><span>Severe Weather</span></a>
         <a class="tab" href="wildfires.html"><svg data-icon="flame"></svg><span>Wildfires</span></a>
-        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Seismic</span></a>
+        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Quakes &amp; Volcanoes</span></a>
+        <a class="tab" href="water.html"><svg data-icon="droplets"></svg><span>Water</span></a>
         <a class="tab" href="air.html"><svg data-icon="wind"></svg><span>Air</span></a>
+        <a class="tab" href="climate.html"><svg data-icon="thermometer"></svg><span>Climate</span></a>
         <a class="tab" href="events.html"><svg data-icon="map"></svg><span>Natural Events</span></a>
         <a class="tab" href="aurora.html"><svg data-icon="sun"></svg><span>Aurora</span></a>
+        <a class="tab" href="sky.html"><svg data-icon="moon"></svg><span>Sky</span></a>
         <a class="tab" href="ocean.html"><svg data-icon="waves"></svg><span>Ocean</span></a>
-        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>ISS</span></a>
+        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>Satellites</span></a>
         <a class="tab" href="about.html"><svg data-icon="info"></svg><span>About</span></a>
       </nav>
       <a class="btn btn-secondary login-btn" href="login.html"><svg data-icon="user"></svg><span>Log in</span></a>
@@ -50,7 +53,7 @@
       <div>
         <p class="eyebrow"><span class="live-dot"></span>Live conditions</p>
         <h1>Air quality</h1>
-        <p class="lede">The US Air Quality Index, the pollutants behind it and what to expect over the next 24 hours.</p>
+        <p class="lede">The US Air Quality Index, the pollutants behind it, what to expect over the next 24 hours and the pollen forecast.</p>
       </div>
       <div class="page-head-side">
         <div class="units-toggle" role="group" aria-label="Units">
@@ -125,12 +128,24 @@
         <div id="aqiChart"><div class="empty"><svg data-icon="clock"></svg><p>The AQI forecast appears once you pick a location.</p></div></div>
       </section>
     </div>
+
+    <div class="row">
+      <section class="panel" aria-labelledby="pollenHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="pollenHeading">Pollen</h2>
+            <p class="panel-sub">Expected peak level for each plant over the next 4 days (Europe only)</p>
+          </div>
+        </div>
+        <div id="pollenOut"><div class="empty"><svg data-icon="flower"></svg><p>The pollen forecast appears once you pick a location.</p></div></div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>The Nerd Map · Live environmental data from public sources</span>
-      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
+      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, US Drought Monitor, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
     </div>
   </footer>
 </body>
