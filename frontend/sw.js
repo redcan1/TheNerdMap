@@ -10,7 +10,9 @@
 //
 // Bump VERSION when the list of site files changes.
 
-const VERSION = "v4";
+importScripts("notify-core.js"); // NerdNotify: personalised alert checks
+
+const VERSION = "v5";
 const SHELL_CACHE = `nerdmap-shell-${VERSION}`;
 const DATA_CACHE = `nerdmap-data-${VERSION}`;
 const TILE_CACHE = `nerdmap-tiles-${VERSION}`;
@@ -36,6 +38,9 @@ const SHELL_FILES = [
   "sky.js",
   "ocean.js",
   "iss.js",
+  "notify-core.js",
+  "notify.js",
+  "404.html",
   "favicon.svg",
   "thenerdmap.png",
   "icon-192.png",
@@ -142,3 +147,37 @@ async function trimCache(cache, maxEntries) {
   const keys = await cache.keys();
   for (let i = 0; i < keys.length - maxEntries; i++) await cache.delete(keys[i]);
 }
+
+// ==========================================================================
+// Notifications
+// ==========================================================================
+// Chrome's periodic background sync (installed app only; Chrome picks the timing).
+self.addEventListener("periodicsync", (event) => {
+  if (event.tag !== "nerdmap-alerts") return;
+  event.waitUntil(
+    NerdNotify.run((n) =>
+      self.registration.showNotification(n.title, {
+        body: n.body,
+        tag: n.tag,
+        icon: "icon-192.png",
+        badge: "icon-192.png",
+        data: { url: n.url },
+      })
+    ).catch((e) => console.error("Background alert check failed:", e))
+  );
+});
+
+// Clicking a notification opens (or focuses) the page it's about.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "index.html", self.registration.scope).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const same = windows.find((w) => w.url.split("?")[0] === target);
+      if (same) return same.focus();
+      const any = windows[0];
+      if (any && "navigate" in any) return any.navigate(target).then((w) => (w || any).focus());
+      return self.clients.openWindow(target);
+    })
+  );
+});

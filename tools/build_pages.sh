@@ -47,6 +47,8 @@ ${extra_head}  <meta name="viewport" content="width=device-width, initial-scale=
 ${leaflet_tags}  <link rel="stylesheet" href="style.css">
 
   <script src="common.js" defer></script>
+  <script src="notify-core.js" defer></script>
+  <script src="notify.js" defer></script>
 ${script_tags}</head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>

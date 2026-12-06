@@ -49,6 +49,7 @@ const ICONS = {
   maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
   minimize: '<path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/>',
   ruler: '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0ZM14.5 12.5l2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/>',
+  bell: '<path d="M10.27 21a2 2 0 0 0 3.46 0M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>',
   snowflake: '<path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/>',
   mountain: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
   droplets: '<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05zM12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
@@ -994,4 +995,19 @@ function setupLocationPanel(onLocation, { restore = true } = {}) {
   setupPlaceActions();
   renderSavedPlaces();
   if (restore) restoreSavedLocation(onLocation);
+  autoLocate();
+}
+
+// First visit (nothing saved): ask for the visitor's location right away instead of
+// waiting for them to find the button. Skipped once they've blocked it, so a "no"
+// doesn't turn into an error message on every page.
+async function autoLocate() {
+  if (loadSavedLocation() || !("geolocation" in navigator)) return;
+  try {
+    const status = await navigator.permissions?.query({ name: "geolocation" });
+    if (status?.state === "denied") return;
+  } catch {
+    /* permissions API unavailable: just ask */
+  }
+  $("btnLocation")?.click();
 }

@@ -214,7 +214,7 @@ a {
   /* The header spans the whole window: the logo sits at the far left and the
      Log in button is pinned to the far right, with room reserved for it so the
      tabs never run underneath. */
-  --login-reserve: 144px;
+  --login-reserve: 196px; /* Log in + the notification bell */
   display: flex;
   align-items: center;
   gap: 24px;
@@ -2243,5 +2243,185 @@ main:focus {
   background: var(--surface);
   color: var(--ink);
   font: inherit;
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   Notifications: bell button (left of Log in) and settings dialog
+   ========================================================================== */
+.notify-btn {
+  position: absolute;
+  top: 18px;
+  right: 136px; /* just left of the Log in button */
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  justify-content: center;
+}
+
+.notify-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.notify-btn.is-on {
+  border-color: var(--series-1);
+  color: var(--series-text);
+}
+
+@media (max-width: 1160px) {
+  .notify-btn {
+    top: 21px;
+  }
+}
+
+@media (max-width: 760px) {
+  .notify-btn {
+    top: 12px;
+  }
+}
+
+.notify-dialog {
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100vh - 40px);
+  padding: 20px 22px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+
+.notify-dialog::backdrop {
+  background: rgba(5, 10, 20, 0.55);
+}
+
+.notify-dialog h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notify-dialog h2 .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.notify-dialog .lede {
+  margin: 4px 0 8px;
+  font-size: 17px;
+}
+
+.notify-where {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 4px;
+  font-size: 14px;
+}
+
+.notify-where .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.notify-welcome {
+  margin-bottom: 12px;
+  border: 1px solid var(--series-1);
+}
+
+.notify-types {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.notify-type {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-sunken);
+}
+
+.notify-type.is-on {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.notify-type-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.notify-type-head .list-meta {
+  display: block;
+}
+
+.notify-type-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--brand-tint, var(--surface-sunken));
+  color: var(--series-text);
+}
+
+.notify-type-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.notify-options {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 2px 46px;
+}
+
+.notify-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.notify-option select,
+.notify-number input {
+  padding: 5px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.notify-number input {
+  width: 64px;
+}
+
+.notify-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.notify-actions .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.notify-result {
+  margin: 0;
+  color: var(--muted);
   font-size: 13px;
 }
