@@ -95,6 +95,17 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
+// Links that come from an API: allow only http(s), so a bad value can't become a
+// javascript: link. Returns an escaped URL, or "" if it isn't safe.
+function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? escapeHtml(url.href) : "";
+  } catch {
+    return "";
+  }
+}
+
 function emptyState(iconName, message) {
   return `<div class="empty">${icon(iconName)}<p>${escapeHtml(message)}</p></div>`;
 }
@@ -107,7 +118,7 @@ function explainError(e) {
   if (status === 429) return "The source is busy (too many requests).";
   if (status >= 500) return "The source is down or under maintenance.";
   if (e?.name === "TimeoutError" || e?.name === "AbortError") return "The source took too long to answer.";
-  if (e instanceof TypeError) return "The source couldn't be reached.";
+  if (e instanceof TypeError && /fetch|network|load failed/i.test(e.message)) return "The source couldn't be reached.";
   return e?.message ? `The source sent something unexpected (${e.message}).` : "";
 }
 
@@ -544,6 +555,10 @@ const MAP_ATTRIBUTION =
 let activeMap = null;
 
 function createBaseMap({ center = DEFAULT_CENTER, zoom = 8, basemap = "light" } = {}) {
+  // Request every tile layer with CORS (all our tile hosts allow it). Without this the
+  // service worker stores tiles as opaque responses, which Chrome counts as ~7 MB each
+  // against the site's storage quota.
+  L.TileLayer.mergeOptions({ crossOrigin: "anonymous" });
   const map = L.map("map", { worldCopyJump: true, keyboard: true }).setView(center, zoom);
   activeMap = map;
 

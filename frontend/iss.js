@@ -436,7 +436,7 @@ async function loadStarlink() {
 }
 
 function drawStarlink() {
-  if (!starlink.recs) return;
+  if (!starlink.recs || document.hidden) return;
   const date = new Date();
   const gmst = satellite.gstime(date);
   const renderer = starlink.renderer || (starlink.renderer = L.canvas({ padding: 0.2 }));

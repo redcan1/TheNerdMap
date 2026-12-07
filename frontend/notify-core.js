@@ -301,7 +301,15 @@
   // ------------------------------------------------------------------------
   // Run all enabled checks
   // ------------------------------------------------------------------------
-  async function run(show, { force = false } = {}) {
+  // Web Locks keep two tabs (or a tab and the service worker) from checking at the
+  // same moment and both sending the same alert.
+  function run(show, options) {
+    return scope.navigator?.locks
+      ? scope.navigator.locks.request("nerdmap-notify-run", () => runChecks(show, options))
+      : runChecks(show, options);
+  }
+
+  async function runChecks(show, { force = false } = {}) {
     const settings = await loadSettings();
     const location = await get("location");
     if (!settings?.enabled || !location) return { skipped: "off" };

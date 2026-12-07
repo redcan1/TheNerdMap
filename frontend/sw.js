@@ -12,7 +12,7 @@
 
 importScripts("notify-core.js"); // NerdNotify: personalised alert checks
 
-const VERSION = "v6";
+const VERSION = "v7"; // v7: tiles re-cached as CORS responses
 const SHELL_CACHE = `nerdmap-shell-${VERSION}`;
 const DATA_CACHE = `nerdmap-data-${VERSION}`;
 const TILE_CACHE = `nerdmap-tiles-${VERSION}`;
@@ -116,7 +116,8 @@ async function networkFirst(request, cacheName, { key = request, ignoreSearch = 
       cache
         .delete(key)
         .then(() => cache.put(key, copy))
-        .then(() => maxEntries && trimCache(cache, maxEntries));
+        .then(() => maxEntries && trimCache(cache, maxEntries))
+        .catch(() => {}); // storage full: still return the response
     }
     return response;
   } catch {
@@ -136,10 +137,14 @@ async function cacheFirst(request, cacheName, maxEntries) {
   } catch {
     return Response.error();
   }
-  // Tiles load as <img>, so cross-origin responses can be opaque (status 0): still cacheable.
-  if (response.ok || response.type === "opaque") {
-    await cache.put(request, response.clone());
-    if (maxEntries) trimCache(cache, maxEntries);
+  // Tiles are requested with CORS, so they arrive as normal responses. Opaque ones are
+  // skipped: Chrome counts each against the storage quota as if it were ~7 MB.
+  if (response.ok) {
+    const copy = response.clone();
+    cache
+      .put(request, copy)
+      .then(() => maxEntries && trimCache(cache, maxEntries))
+      .catch(() => {}); // storage full: still return the tile
   }
   return response;
 }

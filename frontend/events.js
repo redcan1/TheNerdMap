@@ -70,8 +70,8 @@ const visibleEvents = () => events.filter((e) => !hiddenCategories.has(e.categor
 // ==========================================================================
 function eventPopup(e) {
   const links = e.sources
-    .filter((s) => s.url)
-    .map((s) => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.id)} ↗</a>`)
+    .filter((s) => safeUrl(s.url))
+    .map((s) => `<a href="${safeUrl(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.id)} ↗</a>`)
     .join(" · ");
   return (
     popupHtml(e.title, [

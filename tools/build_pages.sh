@@ -19,6 +19,19 @@ EXT='target="_blank" rel="noopener"'
 # Change this if the site moves to a custom domain.
 SITE_URL="https://redcan1.github.io/weatherwebsiteuioverhaul/"
 
+# The 404 page can be served at any depth, so it sets <base> to the site's folder.
+# Only a plain folder name is accepted from the address. The script's hash goes into
+# the Content Security Policy below, so edit it here only.
+BASE_JS='var s=location.pathname.split("/")[1];document.write("<base href=\""+(location.hostname.endsWith(".github.io")&&/^[\w.-]+$/.test(s)?"/"+s+"/":"/")+"\">");'
+BASE_SCRIPT="  <script>$BASE_JS</script>
+"
+
+# Content Security Policy (a <meta> tag: GitHub Pages can't set headers). Scripts may
+# only come from this site, plus the one inline script on the 404 page (by hash).
+# Data comes from many public APIs, so connect-src allows any https host.
+BASE_JS_HASH=$(printf '%s' "$BASE_JS" | openssl dgst -sha256 -binary | base64)
+CSP="default-src 'self'; script-src 'self' 'sha256-$BASE_JS_HASH'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+
 # page FILE TITLE DESCRIPTION SCRIPTS(space-separated, after common.js) USES_LEAFLET [EXTRA_HEAD]  < body
 page() {
   local file=$1 title=$2 desc=$3 scripts=$4 leaflet=$5 extra_head=${6:-}
@@ -38,6 +51,8 @@ page() {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="$CSP">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
 ${extra_head}  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$title · The Nerd Map</title>
   <meta name="description" content="$desc">
@@ -926,8 +941,6 @@ EOF
 # --------------------------------------------------------------------------
 # A missing URL can be in a subfolder, so a <base> points every relative link at
 # the site root: the repository folder on github.io project sites, otherwise "/".
-BASE_SCRIPT='  <script>document.write('"'"'<base href="'"'"' + (location.hostname.endsWith(".github.io") ? "/" + location.pathname.split("/")[1] + "/" : "/") + '"'"'">'"'"');</script>
-'
 page 404.html "Page not found" "This page doesn't exist on The Nerd Map." "" no "$BASE_SCRIPT" <<EOF
     <div class="narrow placeholder-page">
       <section class="panel placeholder" aria-labelledby="notFoundHeading">

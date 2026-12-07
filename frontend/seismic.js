@@ -60,7 +60,7 @@ function quakePopup(q) {
       ["Depth", `${formatNumber(q.depth, 1)} km`],
       ["Time", new Date(q.time).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })],
       ["", formatRelative(q.time)],
-    ]) + (q.url ? `<p style="margin-top:8px"><a href="${escapeHtml(q.url)}" target="_blank" rel="noopener">USGS event page ↗</a></p>` : "")
+    ]) + (safeUrl(q.url) ? `<p style="margin-top:8px"><a href="${safeUrl(q.url)}" target="_blank" rel="noopener">USGS event page ↗</a></p>` : "")
   );
 }
 
@@ -235,8 +235,8 @@ function volcanoPopup(v) {
   const st = volcanoStatus(v);
   const elevation = v.elevation != null ? (METRIC ? `${formatNumber(v.elevation)} m` : `${formatNumber(v.elevation * 3.28084)} ft`) : "—";
   const links = [
-    v.noticeUrl ? `<a href="${escapeHtml(v.noticeUrl)}" target="_blank" rel="noopener">Latest notice ↗</a>` : "",
-    v.url ? `<a href="${escapeHtml(v.url)}" target="_blank" rel="noopener">Volcano page ↗</a>` : "",
+    safeUrl(v.noticeUrl) ? `<a href="${safeUrl(v.noticeUrl)}" target="_blank" rel="noopener">Latest notice ↗</a>` : "",
+    safeUrl(v.url) ? `<a href="${safeUrl(v.url)}" target="_blank" rel="noopener">Volcano page ↗</a>` : "",
   ].filter(Boolean);
   return (
     popupHtml(v.name, [

@@ -81,7 +81,7 @@ function gaugePopup(g) {
   ];
   return (
     popupHtml(`${g.waterbody || "River"} at ${g.location || g.lid}`, rows) +
-    `<p style="margin-top:8px"><a href="${escapeHtml(g.url || `https://water.noaa.gov/gauges/${g.lid.toLowerCase()}`)}" target="_blank" rel="noopener">NWS gauge page ↗</a></p>`
+    `<p style="margin-top:8px"><a href="${safeUrl(g.url) || safeUrl(`https://water.noaa.gov/gauges/${encodeURIComponent(g.lid.toLowerCase())}`)}" target="_blank" rel="noopener">NWS gauge page ↗</a></p>`
   );
 }
 
@@ -213,7 +213,7 @@ function renderNearest() {
       <dt>${toFlood >= 0 ? "Below flood stage by" : "Above flood stage by"}</dt><dd>${Number.isFinite(toFlood) ? stageText(Math.abs(toFlood)) : "—"}</dd>
       <dt>Moderate / major</dt><dd>${stageText(num(g.moderate))} / ${stageText(num(g.major))}</dd>
     </dl>
-    <p class="updated">Reading from ${escapeHtml(g.obstime || "—")} UTC · <a href="${escapeHtml(g.url || `https://water.noaa.gov/gauges/${g.lid.toLowerCase()}`)}" target="_blank" rel="noopener">NWS gauge page ↗</a></p>`;
+    <p class="updated">Reading from ${escapeHtml(g.obstime || "—")} UTC · <a href="${safeUrl(g.url) || safeUrl(`https://water.noaa.gov/gauges/${encodeURIComponent(g.lid.toLowerCase())}`)}" target="_blank" rel="noopener">NWS gauge page ↗</a></p>`;
 }
 
 function renderHydrograph({ detail, flow }, gauge) {

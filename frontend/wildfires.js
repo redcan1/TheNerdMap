@@ -78,9 +78,15 @@ async function fetchAllPerimeters(where = "1=1") {
     const params = new URLSearchParams({
       f: "geojson",
       where,
-      outFields: "*",
+      // Only the fields the page uses, and shapes simplified to ~50 m: the full
+      // response is 25x larger (several MB even out of fire season).
+      outFields:
+        "poly_IncidentName,poly_GISAcres,poly_DateCurrent,attr_IncidentName,attr_IncidentSize,attr_PercentContained," +
+        "attr_FireDiscoveryDateTime,attr_ModifiedOnDateTime,attr_POOState",
       returnGeometry: "true",
       outSR: "4326",
+      maxAllowableOffset: "0.0005",
+      geometryPrecision: "5",
       resultOffset: String(offset),
       resultRecordCount: String(pageSize),
     });
