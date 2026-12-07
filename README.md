@@ -20,7 +20,7 @@ For a summary of the skills and data this project demonstrates, see [PROJECT_OVE
 - **Dark mode** follows the system setting, including Esri's dark gray basemap.
 - **Installable app (PWA)**: `manifest.webmanifest` + `sw.js`. Site files are network-first with an offline fallback; map tiles are cache-first; the newest 150 API responses are kept for offline use. **Bump `VERSION` in `sw.js` when you add or rename site files.**
 - **Security**: every page carries a Content Security Policy (`<meta>`, since GitHub Pages can't set headers) that only runs scripts from the site itself; the 404 page's one inline script is allowed by a hash that `build_pages.sh` computes. All text from APIs and the address bar is escaped (`escapeHtml`), and links from API data pass through `safeUrl()` (http/https only). No API keys or secrets anywhere.
-- **Light on data and storage**: the wildfire query asks only for the fields it uses, with simplified outlines (about 25× smaller); map tiles are requested with CORS so cached tiles don't count against the storage quota as padded opaque responses; Starlink pauses while its tab is hidden; notification checks take a Web Lock so two tabs never check at once.
+- **Light on data and storage**: the wildfire query asks only for the fields it uses, with simplified outlines (about 25× smaller); map tiles are requested with CORS so cached tiles don't count against the storage quota as padded opaque responses; the Starlink layer pauses while its tab is hidden; notification checks take a Web Lock so two tabs never check at once.
 - **Accessibility**: skip link, labelled controls, WCAG AA colour contrast in both themes (checked with axe-core).
 
 ## Layout
@@ -46,8 +46,7 @@ For a summary of the skills and data this project demonstrates, see [PROJECT_OVE
 | `aurora.html` + `aurora.js` | NOAA OVATION aurora probability map, viewing chance and Kp index chart |
 | `sky.html` + `sky.js` | Sun and twilight times, moon phase, planets tonight, meteor showers, tonight's cloud cover, day/night map (astronomy-engine) |
 | `ocean.html` + `ocean.js` | Nearest NOAA tide station, upcoming tides, tide chart, waves/swell/sea temperature |
-| `iss.html` + `iss.js` | Satellites: live position, ground track, footprint and passes over you for the ISS and six other satellites (computed in the browser with satellite.js) |
-| `starlink.html` + `starlink.js` | Starlink: every satellite in the constellation live, the ones above you (and high enough for a dish), median altitude, and satellites in orbit by launch year. Orbits are cached for 2 hours, with CelesTrak's SpaceX-supplied file as a backup, because CelesTrak allows one download per network every 2 hours |
+| `iss.html` + `iss.js` | Satellites: live position, ground track, footprint and passes over you for the ISS and six other satellites, plus an optional Starlink constellation layer in its own map box (computed in the browser with satellite.js). Starlink orbits are cached for 2 hours, with CelesTrak's SpaceX-supplied file as a backup, because CelesTrak allows one download per network every 2 hours |
 | `login.html` | Placeholder for a future login (says "Feature to be implemented"); linked from the header's Log in button |
 | `404.html` | Page-not-found screen that hosts serve for any missing URL (a `<base>` tag keeps its links working in subfolders) |
 | `about.html` | What the site is, where every piece of data comes from, and the privacy note (location, notifications, what's stored on the device) |

@@ -3,7 +3,7 @@
 //
 // Each satellite's orbit (a TLE from CelesTrak) is fetched once; position, ground
 // track and passes are then computed in the browser, so there's no polling of an
-// API. The Starlink constellation has its own page (starlink.js).
+// API. The optional Starlink layer propagates the whole constellation the same way.
 
 let map;
 let satrec = null;
@@ -394,6 +394,109 @@ async function selectSatellite(next, { initial = false } = {}) {
 }
 
 // ==========================================================================
+// Starlink constellation (optional layer, ~10,000 satellites on a canvas)
+// ==========================================================================
+// CelesTrak updates orbits every 2 hours and refuses (HTTP 403) a second download of the
+// same file from one network within that time, which a household or office sharing an
+// address can hit. So: keep the 1.7 MB file in the browser's cache for 2 hours, fall back
+// to CelesTrak's SpaceX-supplied file (its own limit), then to the last saved copy.
+const STARLINK_SOURCES = [
+  "https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle",
+  "https://celestrak.org/NORAD/elements/supplemental/sup-gp.php?FILE=starlink&FORMAT=tle",
+];
+const STARLINK_KEY = STARLINK_SOURCES[0]; // one cache entry, whichever source filled it
+const STARLINK_CACHE = "nerdmap-starlink";
+const starlink = { sats: null, timer: null, loading: false, renderer: null };
+
+async function starlinkText() {
+  const cache = window.caches ? await caches.open(STARLINK_CACHE).catch(() => null) : null;
+  const cached = await cache?.match(STARLINK_KEY);
+  if (cached && Date.now() - Number(cached.headers.get("x-fetched-at")) < TLE_CACHE_MS) return cached.text();
+
+  let error;
+  for (const url of STARLINK_SOURCES) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status === 403 ? "CelesTrak allows one download every 2 hours per network" : `HTTP ${res.status}`);
+      const text = await res.text();
+      if (!text.includes("STARLINK")) throw new Error("unexpected response");
+      cache?.put(STARLINK_KEY, new Response(text, { headers: { "x-fetched-at": String(Date.now()) } })).catch(() => {});
+      return text;
+    } catch (e) {
+      error = e;
+    }
+  }
+  if (cached) return cached.text(); // stale beats nothing
+  throw error;
+}
+
+async function loadStarlink() {
+  const lines = (await starlinkText()).split(/\r?\n/).map((l) => l.trim());
+  const sats = [];
+  for (let i = 0; i + 2 < lines.length; i++) {
+    if (lines[i + 1]?.startsWith("1 ") && lines[i + 2]?.startsWith("2 ")) {
+      try {
+        sats.push({ rec: satellite.twoline2satrec(lines[i + 1], lines[i + 2]), marker: null });
+      } catch {
+        /* skip a malformed element set */
+      }
+      i += 2;
+    }
+  }
+  return sats;
+}
+
+// One canvas marker per satellite, moved every 10 s (and skipped while the tab is hidden).
+function drawStarlink() {
+  if (!starlink.sats || document.hidden || !$("toggleStarlink")?.checked) return;
+  const date = new Date();
+  const gmst = satellite.gstime(date);
+  const renderer = starlink.renderer || (starlink.renderer = L.canvas({ padding: 0.2 }));
+  let shown = 0;
+  for (const s of starlink.sats) {
+    const pv = satellite.propagate(s.rec, date);
+    if (!pv.position) {
+      s.marker?.remove();
+      continue;
+    }
+    const geo = satellite.eciToGeodetic(pv.position, gmst);
+    const latLng = [satellite.degreesLat(geo.latitude), satellite.degreesLong(geo.longitude)];
+    if (s.marker) s.marker.setLatLng(latLng);
+    else s.marker = L.circleMarker(latLng, { renderer, radius: 1.6, stroke: false, fillColor: "#6a4fd1", fillOpacity: 0.75, interactive: false });
+    if (!map.hasLayer(s.marker)) s.marker.addTo(map);
+    shown++;
+  }
+  setText("starlinkNote", `${formatNumber(shown)} satellites · positions every 10 s`);
+}
+
+async function setStarlink(on) {
+  clearInterval(starlink.timer);
+  starlink.timer = null;
+  if (!on) {
+    starlink.sats?.forEach((s) => s.marker?.remove());
+    setText("starlinkNote", "About 10,000 satellites, computed live in your browser.");
+    return;
+  }
+  if (!starlink.sats) {
+    if (starlink.loading) return;
+    starlink.loading = true;
+    setText("starlinkNote", "Loading the constellation (about 1.7 MB)…");
+    try {
+      starlink.sats = await loadStarlink();
+    } catch (e) {
+      console.error(e);
+      setText("starlinkNote", `Starlink data is unavailable right now (${e.message}). Try again later.`);
+      return;
+    } finally {
+      starlink.loading = false;
+    }
+    if (!$("toggleStarlink")?.checked) return; // switched off while loading
+  }
+  drawStarlink();
+  starlink.timer = setInterval(drawStarlink, 10000);
+}
+
+// ==========================================================================
 // Location + page setup
 // ==========================================================================
 function useLocation(location) {
@@ -435,6 +538,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const initial = pickInitialSatellite();
   if (select) select.value = initial.id;
   select?.addEventListener("change", () => selectSatellite(SATELLITES.find((x) => x.id === select.value) || SATELLITES[0]));
+  $("toggleStarlink")?.addEventListener("change", (e) => setStarlink(e.target.checked));
+  document.addEventListener("visibilitychange", drawStarlink); // catch up when the tab is shown again
 
   await selectSatellite(initial, { initial: true });
   setInterval(() => satrec && updatePosition(), 1000);

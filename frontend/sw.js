@@ -12,14 +12,14 @@
 
 importScripts("notify-core.js"); // NerdNotify: personalised alert checks
 
-const VERSION = "v8";
+const VERSION = "v9";
 const SHELL_CACHE = `nerdmap-shell-${VERSION}`;
 const DATA_CACHE = `nerdmap-data-${VERSION}`;
 const TILE_CACHE = `nerdmap-tiles-${VERSION}`;
 const MAX_TILES = 800;
 const MAX_DATA = 150; // API responses kept for offline use (oldest dropped first)
 
-const PAGES = ["index.html", "places.html", "severe.html", "wildfires.html", "seismic.html", "water.html", "air.html", "climate.html", "events.html", "aurora.html", "sky.html", "ocean.html", "iss.html", "starlink.html", "about.html", "login.html"];
+const PAGES = ["index.html", "places.html", "severe.html", "wildfires.html", "seismic.html", "water.html", "air.html", "climate.html", "events.html", "aurora.html", "sky.html", "ocean.html", "iss.html", "about.html", "login.html"];
 const SHELL_FILES = [
   "./",
   ...PAGES,
@@ -39,7 +39,6 @@ const SHELL_FILES = [
   "sky.js",
   "ocean.js",
   "iss.js",
-  "starlink.js",
   "notify-core.js",
   "notify.js",
   "404.html",
@@ -69,7 +68,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  const keep = new Set([SHELL_CACHE, DATA_CACHE, TILE_CACHE, "nerdmap-starlink"]); // Starlink: cached by starlink.js itself
+  const keep = new Set([SHELL_CACHE, DATA_CACHE, TILE_CACHE, "nerdmap-starlink"]); // Starlink: cached by iss.js itself
   event.waitUntil(
     caches
       .keys()
@@ -83,7 +82,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.protocol !== "http:" && url.protocol !== "https:") return; // e.g. browser-extension requests
-  if (url.hostname === "celestrak.org" && (url.searchParams.has("GROUP") || url.pathname.includes("/supplemental/"))) return; // starlink.js caches this 1.7 MB file itself
+  if (url.hostname === "celestrak.org" && (url.searchParams.has("GROUP") || url.pathname.includes("/supplemental/"))) return; // iss.js caches this 1.7 MB file itself
 
   if (url.origin === self.location.origin) {
     event.respondWith(networkFirst(request, SHELL_CACHE, { ignoreSearch: true }));

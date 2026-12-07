@@ -101,7 +101,6 @@ ${script_tags}</head>
         <a class="tab" href="sky.html"><svg data-icon="moon"></svg><span>Sky</span></a>
         <a class="tab" href="ocean.html"><svg data-icon="waves"></svg><span>Ocean</span></a>
         <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>Satellites</span></a>
-        <a class="tab" href="starlink.html"><svg data-icon="orbit"></svg><span>Starlink</span></a>
         <a class="tab" href="about.html"><svg data-icon="info"></svg><span>About</span></a>
       </nav>
       <div class="header-actions">
@@ -554,8 +553,8 @@ EOF
 # --------------------------------------------------------------------------
 # ISS
 # --------------------------------------------------------------------------
-page iss.html "Satellite Tracker" "Where the ISS, Tiangong, Hubble and other satellites are right now, their orbits and when they pass over you." "vendor/satellite.min.js iss.js" yes <<EOF
-$(head_block "Live, updated every second" "Satellite tracker" "Where the International Space Station and other satellites are right now, where they're heading, and when you can see them pass over your location." "$(src https://celestrak.org/ CelesTrak)")
+page iss.html "Satellite Tracker" "Where the ISS, Tiangong, Hubble and other satellites are right now, their orbits, when they pass over you, and the Starlink constellation." "vendor/satellite.min.js iss.js" yes <<EOF
+$(head_block "Live, updated every second" "Satellite tracker" "Where the International Space Station and other satellites are right now, where they're heading, when you can see them pass over your location, and the whole Starlink constellation." "$(src https://celestrak.org/ CelesTrak)")
 
     <div id="issStats" class="kpis" aria-live="off">
       <div class="stat"><div class="stat-label">Altitude</div><div class="stat-value">—</div></div>
@@ -591,63 +590,15 @@ $LOCATION_PANEL
             <div class="legend-row"><span class="swatch" style="background:rgba(192,97,42,.15);box-shadow:inset 0 0 0 1px #c0612a"></span><span id="seeLabel">Can see the ISS now</span></div>
             <p id="issNote" class="map-card-note">Loading orbit data…</p>
           </div>
-        </div>
-      </section>
-    </div>
-EOF
-
-# --------------------------------------------------------------------------
-# Starlink
-# --------------------------------------------------------------------------
-page starlink.html "Starlink" "Every Starlink satellite in orbit, live: where they are now, which are above you, and how the constellation has grown." "charts.js vendor/satellite.min.js starlink.js" yes <<EOF
-$(head_block "Live, updated every 10 seconds" "Starlink" "Every Starlink satellite in orbit, computed live in your browser from their published orbits: where they are now, which ones are above you, and how quickly the constellation has grown." "$(src https://celestrak.org/ CelesTrak)")
-
-    <div id="starlinkStats" class="kpis" aria-live="off">
-      <div class="stat"><div class="stat-label">In orbit</div><div class="stat-value">—</div></div>
-      <div class="stat"><div class="stat-label">Above you now</div><div class="stat-value">—</div><div class="stat-note">Set a location to see</div></div>
-      <div class="stat"><div class="stat-label">Typical altitude</div><div class="stat-value">—</div></div>
-      <div class="stat"><div class="stat-label">Launched this year</div><div class="stat-value">—</div></div>
-    </div>
-
-    <div class="dashboard">
-      <div class="stack">
-$LOCATION_PANEL
-        <section class="panel" aria-labelledby="overheadHeading">
-          <div class="panel-head">
-            <div>
-              <h2 id="overheadHeading">Above you now</h2>
-              <p id="overheadSub" class="panel-sub">The highest Starlink satellites over your location</p>
-            </div>
-          </div>
-          <div id="overheadList">$(empty map-pin "Choose a location to see which Starlink satellites are overhead.")</div>
-        </section>
-      </div>
-
-      <section class="panel map-panel" aria-label="Starlink map">
-        <div id="map"></div>
-        <div class="map-overlay">
           <div class="map-card">
-            <div class="map-card-title">Starlink constellation</div>
-            <div class="legend-row"><span class="swatch" style="background:#6a4fd1"></span>Starlink satellite</div>
-            <div class="legend-row"><span class="swatch" style="background:#e0702e"></span>Above you, 25° or higher</div>
-            <p id="starlinkNote" class="map-card-note">Loading…</p>
+            <div class="map-card-title">Starlink</div>
+            <label class="switch"><input type="checkbox" id="toggleStarlink"> Show the constellation</label>
+            <div class="legend-row" style="margin-top:8px"><span class="swatch" style="background:#6a4fd1"></span>Starlink satellite</div>
+            <p id="starlinkNote" class="map-card-note">About 10,000 satellites, computed live in your browser.</p>
           </div>
         </div>
       </section>
     </div>
-
-    <div class="row">
-      <section class="panel" aria-labelledby="launchHeading">
-        <div class="panel-head">
-          <div>
-            <h2 id="launchHeading">Growth of the constellation</h2>
-            <p class="panel-sub">Satellites still in orbit, by launch year</p>
-          </div>
-        </div>
-        <div id="launchChart">$(empty clock "Loading launch history…")</div>
-      </section>
-    </div>
-    <p class="updated">Positions come from CelesTrak's published orbits (refreshed every 2 hours) and are calculated in your browser with satellite.js. Starlink dishes connect to satellites at least about 25° above the horizon; satellites that have re-entered aren't counted.</p>
 EOF
 
 # --------------------------------------------------------------------------
@@ -1054,8 +1005,7 @@ $(feature events.html map "Natural Events" "Storms, wildfires, volcanoes, iceber
 $(feature aurora.html sun "Aurora" "Where the northern lights may be visible, plus the Kp forecast.")
 $(feature sky.html moon Sky "Sun and twilight times, moon phase, planets tonight, meteor showers and the day/night line.")
 $(feature ocean.html waves "Ocean" "Tide times from the nearest NOAA station, plus waves and sea temperature.")
-$(feature iss.html satellite "Satellites" "Where the ISS, Hubble and other satellites are now and when they pass over you.")
-$(feature starlink.html orbit "Starlink" "Every Starlink satellite live, which ones are above you now, and the constellation's growth.")
+$(feature iss.html satellite "Satellites" "Where the ISS, Hubble and other satellites are now, when they pass over you, and Starlink.")
           </div>
         </section>
 
@@ -1079,7 +1029,7 @@ $(source_card map https://eonet.gsfc.nasa.gov/ "NASA EONET" "The Earth Observato
 $(source_card sun https://www.swpc.noaa.gov/ "NOAA Space Weather Prediction Center" "The OVATION aurora model's probability of aurora overhead, plus the observed and forecast planetary Kp index of geomagnetic activity." "Aurora" "Worldwide (both hemispheres)" "Aurora every ~30 minutes; Kp every 3 hours")
 $(source_card waves https://tidesandcurrents.noaa.gov/ "NOAA Tides &amp; Currents" "Tide predictions (high and low times and heights, plus a 30-minute tide curve where the station publishes one) for about 3,500 tide stations, from NOAA's Center for Operational Oceanographic Products and Services." "Ocean" "US coasts and territories" "Predictions are computed years ahead; the station list is cached for a week")
 $(source_card wind https://open-meteo.com/en/docs/marine-weather-api "Open-Meteo Marine" "Wave height, period and direction, swell and sea surface temperature from ocean wave models (including ECMWF and NOAA WaveWatch III). For inland locations the nearest tide station's coast is used." "Ocean" "Worldwide oceans and coasts" "Hourly")
-$(source_card satellite https://celestrak.org/ "CelesTrak" "Current orbital elements (two-line element sets) for the ISS, the other tracked satellites and the Starlink constellation. Positions, ground tracks and passes are then computed in your browser with the open-source satellite.js library (SGP4). wheretheiss.at is a backup source for the ISS." "Satellites, Starlink" "Worldwide" "Orbit data a few times a day; positions every second")
+$(source_card satellite https://celestrak.org/ "CelesTrak" "Current orbital elements (two-line element sets) for the ISS, the other tracked satellites and the Starlink constellation. Positions, ground tracks and passes are then computed in your browser with the open-source satellite.js library (SGP4). wheretheiss.at is a backup source for the ISS." "Satellites" "Worldwide" "Orbit data a few times a day; positions every second")
 $(source_card droplets https://water.noaa.gov/ "NOAA National Water Prediction Service" "Observed river levels and flood categories at about 13,000 NWS river gauges (from NOAA's river gauge map service), plus each gauge's flood stages, recent readings and official forecast from the NWPS API." "Water" "United States" "Gauges report every 15–60 minutes; forecasts are issued once or more a day")
 $(source_card sun https://droughtmonitor.unl.edu/ "US Drought Monitor" "The weekly map of drought conditions produced by the National Drought Mitigation Center, USDA and NOAA, loaded from Esri's hosted copy of the official map." "Water" "United States and territories" "Every Thursday")
 $(source_card mountain https://www.usgs.gov/programs/VHP "USGS Volcano Hazards Program" "The location and current alert level (Normal, Advisory, Watch or Warning) of every US volcano, from the USGS volcano observatories." "Quakes &amp; Volcanoes" "United States" "As observatories issue notices")

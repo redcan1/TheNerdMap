@@ -6,7 +6,12 @@
 // periodic background sync also runs the checks from sw.js when no tab is open.
 
 (function () {
-  const supported = "Notification" in window && "serviceWorker" in navigator && "indexedDB" in window;
+  // Inside the store app (Capacitor), the app's native.js provides window.NerdNative,
+  // which shows alerts as native notifications. On the website it's undefined.
+  const native = window.NerdNative?.notifications || null;
+  const supported = native ? true : "Notification" in window && "serviceWorker" in navigator && "indexedDB" in window;
+  const permission = () => (native ? native.permission() : Notification.permission);
+  const requestPermission = () => (native ? native.request() : Notification.requestPermission());
   const PERIODIC_TAG = "nerdmap-alerts";
   const DEFAULT_ON = ["weather", "severe", "seismic", "wildfires"];
 
@@ -119,6 +124,7 @@
   // Showing notifications (through the service worker, as Chrome prefers)
   // ------------------------------------------------------------------------
   async function show(n) {
+    if (native) return native.show(n);
     const reg = await navigator.serviceWorker.ready;
     await reg.showNotification(n.title, {
       body: n.body,
@@ -136,7 +142,7 @@
   }
 
   async function runChecks(force = false) {
-    if (!settings?.enabled || Notification.permission !== "granted") return null;
+    if (!settings?.enabled || permission() !== "granted") return null;
     await syncLocation();
     try {
       return await NerdNotify.run(show, { force });
@@ -147,6 +153,7 @@
   }
 
   async function registerPeriodicSync() {
+    if (native) return "app";
     try {
       const reg = await navigator.serviceWorker.ready;
       if (!("periodicSync" in reg)) return "unsupported";
@@ -165,7 +172,7 @@
   function updateButton() {
     const button = $("btnNotify");
     if (!button) return;
-    const on = supported && settings?.enabled && Notification.permission === "granted";
+    const on = supported && settings?.enabled && permission() === "granted";
     button.classList.toggle("is-on", Boolean(on));
     button.setAttribute("aria-label", on ? "Settings (notifications on)" : "Settings");
     button.title = on ? "Settings · notifications on" : "Settings";
@@ -226,8 +233,9 @@
     const loc = loadSavedLocation();
     const where = loc ? escapeHtml(loc.name || `${loc.latitude.toFixed(2)}, ${loc.longitude.toFixed(2)}`) : null;
     const last = state?.lastRun ? formatRelative(state.lastRun) : "not yet";
-    const bg =
-      periodic === "on"
+    const bg = native
+      ? "Alerts are checked every 10 minutes while the app is open, and again whenever you come back to it."
+      : periodic === "on"
         ? "Installed app: Chrome also checks when the site is closed (a few times a day, Chrome decides when)."
         : "Checks run every 10 minutes while a Nerd Map tab is open. Install the site as an app (⋮ menu → Install) to also get checks when it's closed.";
     return `
@@ -237,18 +245,21 @@
 
   async function render() {
     const body = dialog.querySelector(".notify-body");
-    const permission = Notification.permission;
+    const perm = permission();
 
     if (!supported) {
       body.innerHTML = `<p class="lede">Notifications aren't available in this browser yet.</p><p class="panel-sub">For now they work in Google Chrome (and other Chromium browsers such as Edge) on desktop and Android.</p>`;
       return;
     }
-    if (permission === "denied") {
-      body.innerHTML = `<p class="lede">Notifications are blocked for this site.</p>
+    if (perm === "denied") {
+      body.innerHTML = native
+        ? `<p class="lede">Notifications are turned off for The Nerd Map.</p>
+        <p class="panel-sub">To allow them, open your phone's <strong>Settings</strong>, find <strong>The Nerd Map</strong>, turn on <strong>Notifications</strong>, then come back to the app.</p>`
+        : `<p class="lede">Notifications are blocked for this site.</p>
         <p class="panel-sub">To allow them, click the icon at the left of Chrome's address bar, open <strong>Site settings</strong>, set <strong>Notifications</strong> to <strong>Allow</strong>, then reload the page.</p>`;
       return;
     }
-    if (permission !== "granted" || !settings.enabled) {
+    if (perm !== "granted" || !settings.enabled) {
       body.innerHTML = `
         <p class="lede">Get alerts for the place you care about.</p>
         <p class="panel-sub">Turning notifications on starts with <strong>weather, severe weather, earthquakes and wildfires</strong>. You can then choose exactly which alerts you get and when, including air quality, river flooding, aurora and volcanoes.</p>
@@ -300,8 +311,8 @@
   // Ask Chrome for permission; on yes, start with the default alert set.
   async function enable() {
     localStorage.setItem(ASKED_KEY, "1");
-    const permission = await Notification.requestPermission();
-    if (permission !== "granted") return false;
+    const result = await requestPermission();
+    if (result !== "granted") return false;
     settings = NerdNotify.defaults(METRIC);
     for (const [key, t] of Object.entries(settings.types)) t.on = DEFAULT_ON.includes(key);
     settings.enabled = true;
@@ -322,7 +333,7 @@
   const ASK_AFTER_MS = 60 * 1000;
 
   function scheduleAutoAsk() {
-    if (Notification.permission !== "default" || localStorage.getItem(ASKED_KEY)) return;
+    if (permission() !== "default" || localStorage.getItem(ASKED_KEY)) return;
     let active = Number(localStorage.getItem(ACTIVE_KEY)) || 0;
     const tick = setInterval(() => {
       if (document.visibilityState !== "visible") return;
@@ -333,7 +344,7 @@
       const ask = async () => {
         removeEventListener("pointerup", ask, true);
         removeEventListener("keydown", ask, true);
-        if (Notification.permission !== "default" || localStorage.getItem(ASKED_KEY)) return;
+        if (permission() !== "default" || localStorage.getItem(ASKED_KEY)) return;
         if (await enable()) openDialog(); // show the "customize your alerts" welcome
       };
       addEventListener("pointerup", ask, true);
@@ -352,11 +363,13 @@
     } else if (action === "disable") {
       settings.enabled = false;
       await save();
-      try {
-        const reg = await navigator.serviceWorker.ready;
-        await reg.periodicSync?.unregister(PERIODIC_TAG);
-      } catch {
-        /* not registered */
+      if (!native) {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          await reg.periodicSync?.unregister(PERIODIC_TAG);
+        } catch {
+          /* not registered */
+        }
       }
       justEnabled = false;
       await render();
@@ -414,6 +427,7 @@
   // Start
   // ------------------------------------------------------------------------
   document.addEventListener("DOMContentLoaded", async () => {
+    await window.NerdNative?.ready; // the app reads its notification permission first
     addButton();
     if (!supported) return updateButton();
     try {
@@ -422,7 +436,7 @@
       settings = NerdNotify.defaults(METRIC);
     }
     updateButton();
-    if (settings.enabled && Notification.permission === "granted") startSchedule();
+    if (settings.enabled && permission() === "granted") startSchedule();
     else scheduleAutoAsk();
   });
 })();
