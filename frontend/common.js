@@ -500,6 +500,22 @@ function highlightActiveTab() {
   });
 
   watchTabOverflow();
+  replaceHistoryOnTabClick();
+}
+
+// Switching tabs replaces the history entry instead of adding one, so the browser's
+// Back button leaves the site (or returns to the previous non-tab page) rather than
+// stepping back through every tab visited. Modified clicks (new tab/window) are untouched.
+function replaceHistoryOnTabClick() {
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest?.("a.tab, a.places-btn");
+    if (!link || (link.target && link.target !== "_self")) return;
+    const url = new URL(link.href, window.location.href);
+    if (url.origin !== window.location.origin) return;
+    e.preventDefault();
+    window.location.replace(url.href);
+  });
 }
 
 // Show the tab row's scrollbar only while some tabs don't fit, and keep the current
