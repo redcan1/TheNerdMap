@@ -135,10 +135,6 @@ head_block() { # EYEBROW TITLE LEDE SOURCES_HTML
         <p class="lede">$3</p>
       </div>
       <div class="page-head-side">
-        <div class="units-toggle" role="group" aria-label="Units">
-          <button type="button" data-units="imperial" aria-label="Fahrenheit and imperial units">°F</button>
-          <button type="button" data-units="metric" aria-label="Celsius and metric units">°C</button>
-        </div>
         <div class="sources">Data from $4</div>
       </div>
     </div>

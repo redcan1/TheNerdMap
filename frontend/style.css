@@ -2647,3 +2647,40 @@ a.chip:hover {
 .place-card .btn {
   text-decoration: none;
 }
+
+/* ==========================================================================
+   Settings panel (units + notifications)
+   ========================================================================== */
+.settings-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings-section h3 .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.settings-section .units-toggle {
+  display: inline-flex;
+}
+
+.settings-section .units-toggle button {
+  width: auto;
+  padding: 0 14px;
+}
+
+.settings-section > .panel-sub {
+  margin-top: 8px;
+}

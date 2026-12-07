@@ -1,4 +1,4 @@
-// notify.js — the notification bell in the header and its settings panel. Requires
+// notify.js — the Settings button in the header and its panel (units + notifications). Requires
 // common.js and notify-core.js. Built for Chrome (and other Chromium browsers).
 //
 // While any Nerd Map tab is open, alerts are checked every ~10 minutes (all tabs share
@@ -167,8 +167,8 @@
     if (!button) return;
     const on = supported && settings?.enabled && Notification.permission === "granted";
     button.classList.toggle("is-on", Boolean(on));
-    button.setAttribute("aria-label", on ? "Notifications on: change settings" : "Set up notifications");
-    button.title = on ? "Notifications on" : "Notifications";
+    button.setAttribute("aria-label", on ? "Settings (notifications on)" : "Settings");
+    button.title = on ? "Settings · notifications on" : "Settings";
   }
 
   function addButton() {
@@ -179,7 +179,7 @@
     button.type = "button";
     button.id = "btnNotify";
     button.className = "btn btn-secondary notify-btn";
-    button.innerHTML = icon("bell");
+    button.innerHTML = icon("settings");
     button.addEventListener("click", openDialog);
     (places || login).before(button);
   }
@@ -231,7 +231,7 @@
         ? "Installed app: Chrome also checks when the site is closed (a few times a day, Chrome decides when)."
         : "Checks run every 10 minutes while a Nerd Map tab is open. Install the site as an app (⋮ menu → Install) to also get checks when it's closed.";
     return `
-      <p class="notify-where">${icon("map-pin")}${where ? `Alerts for <strong>${where}</strong>. Pick a different place on any page to change it.` : "<strong>Choose a location on any page first</strong>: alerts are for your saved location."}</p>
+      <p class="notify-where">${icon("map-pin")}<span>${where ? `Alerts for <strong>${where}</strong>. Pick a different place on any page to change it.` : "<strong>Choose a location on any page first</strong>: alerts are for your saved location."}</span></p>
       <p class="panel-sub">${bg} Last check: ${last}.${state?.lastErrors?.length ? ` Some sources didn't respond (${escapeHtml(state.lastErrors.map((e) => e.split(":")[0]).join(", "))}).` : ""}</p>`;
   }
 
@@ -379,13 +379,22 @@
   function buildDialog() {
     dialog = document.createElement("dialog");
     dialog.className = "notify-dialog panel";
-    dialog.setAttribute("aria-labelledby", "notifyHeading");
+    dialog.setAttribute("aria-labelledby", "settingsHeading");
     dialog.innerHTML = `
       <div class="panel-head">
-        <h2 id="notifyHeading">${icon("bell")}Notifications</h2>
+        <h2 id="settingsHeading">${icon("settings")}Settings</h2>
         <button type="button" class="btn btn-icon btn-ghost" data-close aria-label="Close">${icon("close")}</button>
       </div>
-      <div class="notify-body"></div>`;
+      <section class="settings-section" aria-labelledby="unitsHeading">
+        <h3 id="unitsHeading">${icon("ruler")}Units</h3>
+        ${UNITS_TOGGLE_HTML}
+        <p class="panel-sub">Applies to every page. The page reloads to switch.</p>
+      </section>
+      <section class="settings-section" aria-labelledby="notifyHeading">
+        <h3 id="notifyHeading">${icon("bell")}Notifications</h3>
+        <div class="notify-body"></div>
+      </section>`;
+    setupUnitsToggle(dialog);
     dialog.addEventListener("click", (e) => {
       if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
       else onAction(e);

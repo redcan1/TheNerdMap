@@ -8,8 +8,8 @@ For a summary of the skills and data this project demonstrates, see [PROJECT_OVE
 
 ## Features across every page
 
-- **°F / °C switch** in each page heading, above the data sources (stored in `localStorage`, applied by reloading). Pages read `UNIT` / `METRIC` from `common.js`.
-- **Personalized notifications** (Chrome): a bell button in the header opens per-alert settings. Weather (rain/snow chance, optional cold and heat limits), severe weather (warnings, watches or all), earthquakes (magnitude and distance) and wildfires (distance) are on by default; air quality, river flooding, aurora and volcanoes can be added. Checks run in the browser about every 10 minutes while a tab is open, and through periodic background sync when the site is installed as an app. No server: settings live in IndexedDB, alerts are deduplicated for 7 days and capped at 4 per check. `notify-core.js` holds the checks (shared with `sw.js`); `notify.js` holds the button and settings dialog.
+- **Settings button** (gear, top right): the °F/°C switch (stored in `localStorage`, applied by reloading; pages read `UNIT` / `METRIC` from `common.js`) and the notification settings.
+- **Personalized notifications** (Chrome): the Settings panel has per-alert settings. Weather (rain/snow chance, optional cold and heat limits), severe weather (warnings, watches or all), earthquakes (magnitude and distance) and wildfires (distance) are on by default; air quality, river flooding, aurora and volcanoes can be added. Checks run in the browser about every 10 minutes while a tab is open, and through periodic background sync when the site is installed as an app. No server: settings live in IndexedDB, alerts are deduplicated for 7 days and capped at 4 per check. `notify-core.js` holds the checks (shared with `sw.js`); `notify.js` holds the button and settings dialog.
 - **First-visit prompts**: with no saved location, pages ask for the visitor's location right away, with a short explainer in the Location panel; after about a minute of use, the next click asks for notification permission (once only).
 - **Saved places**: save the current location and switch between up to 8 places from the Location panel. The **My Places** tab shows them all side by side.
 - **Link previews**: every page has Open Graph and Twitter card tags with `og-image.jpg`. They need absolute URLs, so `SITE_URL` at the top of `tools/build_pages.sh` must match where the site is published (change it for a custom domain, then rebuild).
@@ -27,7 +27,7 @@ For a summary of the skills and data this project demonstrates, see [PROJECT_OVE
 | `style.css` | Design system shared by every page: tokens, layout, panels, stats, charts, map cards |
 | `common.js` | Shared helpers: icons, formatting, Esri basemaps, the location panel (city search, geolocation, saved location) |
 | `notify-core.js` | Notification checks, settings and dedupe in IndexedDB; loaded by pages and by `sw.js` |
-| `notify.js` | Header bell button, notification settings dialog, check schedule and the one-time permission prompt |
+| `notify.js` | Header Settings button and panel (units switch + notification settings), check schedule and the one-time permission prompt |
 | `vendor/` | Local copies of Leaflet, satellite.js and Astronomy Engine (no outside script hosts) |
 | `charts.js` | Small dependency-free SVG line and bar charts with hover tooltips, dashed reference lines, forecast sections and comparison series |
 | `places.html` + `places.js` | My Places: current conditions, high/low, rain chance, wind, humidity, AQI and US alerts for every saved place, from one Open-Meteo forecast call and one air-quality call |
