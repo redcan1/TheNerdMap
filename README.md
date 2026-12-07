@@ -8,16 +8,19 @@ For a summary of the skills and data this project demonstrates, see [PROJECT_OVE
 
 ## Features across every page
 
-- **Settings button** (gear, top right): the °F/°C switch (stored in `localStorage`, applied by reloading; pages read `UNIT` / `METRIC` from `common.js`) and the notification settings.
+- **Header buttons** (top right): **Settings** (gear), **My Places** (star) and **Log in**.
+- **Settings** (gear): the °F/°C switch (stored in `localStorage`, applied by reloading; pages read `UNIT` / `METRIC` from `common.js`) and the notification settings.
 - **Personalized notifications** (Chrome): the Settings panel has per-alert settings. Weather (rain/snow chance, optional cold and heat limits), severe weather (warnings, watches or all), earthquakes (magnitude and distance) and wildfires (distance) are on by default; air quality, river flooding, aurora and volcanoes can be added. Checks run in the browser about every 10 minutes while a tab is open, and through periodic background sync when the site is installed as an app. No server: settings live in IndexedDB, alerts are deduplicated for 7 days and capped at 4 per check. `notify-core.js` holds the checks (shared with `sw.js`); `notify.js` holds the button and settings dialog.
 - **First-visit prompts**: with no saved location, pages ask for the visitor's location right away, with a short explainer in the Location panel; after about a minute of use, the next click asks for notification permission (once only).
-- **Saved places**: save the current location and switch between up to 8 places from the Location panel. The **My Places** tab shows them all side by side.
+- **Saved places**: save the current location and switch between up to 8 places from the Location panel. The **My Places** page (star button in the header) shows them all side by side.
 - **Link previews**: every page has Open Graph and Twitter card tags with `og-image.jpg`. They need absolute URLs, so `SITE_URL` at the top of `tools/build_pages.sh` must match where the site is published (change it for a custom domain, then rebuild).
 - **Outage handling**: when a data source fails, `showUnavailable()` in `common.js` names the source, explains the likely cause (down, busy, unreachable, offline) and offers **Try again**. An offline banner appears under the header when the connection drops.
 - **Shareable links**: the URL carries `lat`, `lon`, `name` and `map=lat,lon,zoom`; **Share** copies it (or opens the phone share sheet).
 - **Auto-refresh**: each page re-fetches its data with `autoRefresh(task, minutes)` while the tab is visible (5 min for alerts and quakes, 10 for weather and radar, longer for slower sources).
 - **Dark mode** follows the system setting, including Esri's dark gray basemap.
 - **Installable app (PWA)**: `manifest.webmanifest` + `sw.js`. Site files are network-first with an offline fallback; map tiles are cache-first; the newest 150 API responses are kept for offline use. **Bump `VERSION` in `sw.js` when you add or rename site files.**
+- **Security**: every page carries a Content Security Policy (`<meta>`, since GitHub Pages can't set headers) that only runs scripts from the site itself; the 404 page's one inline script is allowed by a hash that `build_pages.sh` computes. All text from APIs and the address bar is escaped (`escapeHtml`), and links from API data pass through `safeUrl()` (http/https only). No API keys or secrets anywhere.
+- **Light on data and storage**: the wildfire query asks only for the fields it uses, with simplified outlines (about 25× smaller); map tiles are requested with CORS so cached tiles don't count against the storage quota as padded opaque responses; Starlink pauses while its tab is hidden; notification checks take a Web Lock so two tabs never check at once.
 - **Accessibility**: skip link, labelled controls, WCAG AA colour contrast in both themes (checked with axe-core).
 
 ## Layout
@@ -25,7 +28,7 @@ For a summary of the skills and data this project demonstrates, see [PROJECT_OVE
 | File | Purpose |
 | --- | --- |
 | `style.css` | Design system shared by every page: tokens, layout, panels, stats, charts, map cards |
-| `common.js` | Shared helpers: icons, formatting, Esri basemaps, the location panel (city search, geolocation, saved location) |
+| `common.js` | Shared helpers: icons, formatting, units, Esri basemaps, the location panel (city search, geolocation, saved places, sharing), outage messages (`showUnavailable`) and safe links (`safeUrl`) |
 | `notify-core.js` | Notification checks, settings and dedupe in IndexedDB; loaded by pages and by `sw.js` |
 | `notify.js` | Header Settings button and panel (units switch + notification settings), check schedule and the one-time permission prompt |
 | `vendor/` | Local copies of Leaflet, satellite.js and Astronomy Engine (no outside script hosts) |
@@ -70,7 +73,7 @@ All sources are free and need no API key. See `about.html` for details.
 - **NOAA SWPC**: OVATION aurora forecast grid and planetary Kp index (observed + forecast)
 - **NOAA Tides & Currents**: tide stations and predictions (station list cached in the browser for a week)
 - **Open-Meteo Marine**: waves, swell and sea surface temperature
-- **CelesTrak** (backup for the ISS: wheretheiss.at): orbital elements for the tracked satellites and the Starlink group; positions and passes computed with satellite.js
+- **CelesTrak** (backup for the ISS: wheretheiss.at): orbital elements for the tracked satellites and the Starlink group, with CelesTrak's SpaceX-supplied Starlink file as a backup (each allows one download per network every 2 hours); positions and passes computed with satellite.js
 - **NIFC WFIGS**: current interagency fire perimeters
 - **USGS**: FDSN earthquake event service
 - **Esri ArcGIS Online**: Light Gray Canvas and World Street Map basemaps
