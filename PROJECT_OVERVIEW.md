@@ -15,6 +15,8 @@ The Nerd Map is a dependency-light, installable web app that turns more than twe
 - **Service worker (`sw.js`).** Site files are network-first with an offline fallback, map tiles are cache-first, and the newest 150 API responses are kept for offline use. Cache versioning is built in. The 1.7 MB Starlink orbit file is cached for 2 hours to respect CelesTrak's download limits.
 - **Personalized notifications without a server.** Visitors choose which alerts they want (weather, severe weather, earthquakes, wildfires, air quality, river flooding, aurora, volcanoes) and set thresholds. The same check code runs in the page every 10 minutes and in the service worker through Chrome's periodic background sync, sharing settings and seen-alert state through IndexedDB. Alerts are deduplicated, capped per check and open the matching tab when clicked.
 - **Considerate permission prompts.** Location is requested on the first visit, but not again once blocked. Notification permission is asked only after about a minute of active use, tied to a click so Chrome shows it, and only once.
+- **Graceful failure.** A shared helper turns any failed request into a plain-language message (source down, busy, unreachable or offline) with a Try again button that reruns just that load, and an offline banner appears when the connection drops.
+- **Batched requests.** The My Places dashboard fetches conditions for up to 8 places in one Open-Meteo call and air quality in a second, rather than one call per place.
 - **Web app manifest.** The site is installable with icons.
 - **Geolocation, Web Share and Clipboard.** These back the "Use my location" and Share buttons, with fallbacks where they are unavailable.
 
@@ -22,6 +24,8 @@ The Nerd Map is a dependency-light, installable web app that turns more than twe
 - **A shared design system** in `style.css`: tokens, panels, stat tiles and map cards.
 - **Automatic dark mode** that follows the system setting, including the map basemap.
 - **Responsive layout**, including a tab bar that scrolls rather than overflows.
+- **Shareable previews.** Open Graph and Twitter card tags on every page, with a generated 1200×630 preview image.
+- **Privacy by design.** No server, accounts or analytics; the About page explains what is stored on the device and how to clear it.
 - **Accessibility.** The site has a skip link, labelled controls and WCAG AA contrast in both themes, checked with axe-core.
 
 ### Tooling and deployment

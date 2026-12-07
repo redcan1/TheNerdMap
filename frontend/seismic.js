@@ -389,8 +389,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     render();
   } catch (e) {
     console.error("Earthquake load error:", e);
-    setText("eqStatus", `Couldn't load earthquake data (${e.message}).`);
-    setHtml("quakeList", emptyState("alert", "Earthquake data is unavailable right now."));
+    setText("eqStatus", "Couldn't load earthquake data.");
+    showUnavailable("quakeList", "USGS earthquake data", e);
   }
 
   // Auto-refresh earthquakes every 5 minutes.

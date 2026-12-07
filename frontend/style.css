@@ -2442,3 +2442,210 @@ main:focus {
   color: var(--muted);
   font-size: 13px;
 }
+
+/* ==========================================================================
+   Privacy section (About page)
+   ========================================================================== */
+.prose h3 {
+  margin: 20px 0 6px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.prose h3:first-child {
+  margin-top: 0;
+}
+
+.prose ul {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+}
+
+.prose li + li {
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   Source-down state and offline banner
+   ========================================================================== */
+.empty.is-error p {
+  max-width: 46ch;
+}
+
+.empty.is-error strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+}
+
+.empty.is-error .icon {
+  color: var(--danger);
+}
+
+
+/* ==========================================================================
+   My Places
+   ========================================================================== */
+.places-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .places-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.place-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.place-grid > .empty {
+  grid-column: 1 / -1;
+}
+
+.place-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.place-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.place-card-head h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.place-card-sub {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.place-card-head .btn {
+  flex: none;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.place-card-head .btn .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.place-card-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.place-card-icon .icon {
+  width: 36px;
+  height: 36px;
+  color: var(--brand);
+}
+
+.place-card-temp {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.place-card-look {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.place-card .muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.place-card-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.place-card-stats dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.place-card-stats dd {
+  margin: 1px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.place-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.place-card-chips:empty {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.chip .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.chip .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.chip-alert {
+  border-color: var(--chip);
+  color: var(--ink);
+}
+
+.chip-alert .icon {
+  color: var(--chip);
+}
+
+a.chip:hover {
+  border-color: var(--brand);
+}
+
+.place-card .btn {
+  text-decoration: none;
+}

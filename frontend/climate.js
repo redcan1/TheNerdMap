@@ -313,10 +313,9 @@ async function useLocation(location) {
   } catch (e) {
     console.error(e);
     if (mine !== request) return;
-    const msg = `Couldn't load climate history (${e.message}).`;
-    setHtml("historyOut", emptyState("alert", msg));
-    setHtml("recentChart", emptyState("alert", msg));
-    setHtml("trendChart", emptyState("alert", msg));
+    showUnavailable("historyOut", "Climate history", e, () => useLocation(location));
+    setHtml("recentChart", emptyState("alert", "Waiting for climate history."));
+    setHtml("trendChart", emptyState("alert", "Waiting for climate history."));
   }
 }
 

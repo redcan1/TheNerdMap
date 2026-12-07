@@ -226,8 +226,8 @@ async function loadPerimeters({ fit = true } = {}) {
     setText("wfStatus", `${formatNumber(fires.length)} active perimeters · updated ${nowClock()}`);
   } catch (e) {
     console.error(e);
-    setText("wfStatus", `Couldn't load fire perimeters (${e.message}).`);
-    setHtml("fireList", emptyState("alert", "Fire data is unavailable right now. Try reloading."));
+    setText("wfStatus", "Couldn't load fire perimeters.");
+    showUnavailable("fireList", "Wildfire data", e, () => loadPerimeters({ fit }));
   } finally {
     if (button) button.disabled = false;
   }

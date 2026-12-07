@@ -200,7 +200,7 @@ async function loadTides(station) {
   } catch (e) {
     console.error(e);
     tideExtremes = [];
-    setHtml("tideTable", emptyState("alert", `Couldn't load tides (${e.message}).`));
+    showUnavailable("tideTable", "Tide predictions", e, () => loadTides(station));
     setHtml("tideChart", emptyState("alert", "Tide predictions are unavailable for this station."));
   }
   renderStats();

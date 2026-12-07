@@ -492,7 +492,7 @@ async function useLocation(location, source) {
     renderHydrograph(result, nearestGauge.gauge);
   } catch (e) {
     console.error(e);
-    setHtml("hydroChart", emptyState("alert", `Couldn't load this gauge's levels (${e.message}).`));
+    showUnavailable("hydroChart", "This gauge's river levels", e, () => useLocation(location, "refresh"));
   }
 }
 
@@ -515,8 +515,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     await loadFloodGauges();
   } catch (e) {
     console.error(e);
-    setText("waterStatus", `Couldn't load river gauges (${e.message}).`);
-    setHtml("floodList", emptyState("alert", "River gauge data is unavailable right now."));
+    setText("waterStatus", "Couldn't load river gauges.");
+    showUnavailable("floodList", "River gauge data", e);
   }
 
   // River levels change slowly: refresh every 15 minutes. The drought map changes weekly.

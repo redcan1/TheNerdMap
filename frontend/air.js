@@ -3,55 +3,6 @@
 let map;
 let marker = null;
 
-// ==========================================================================
-// US AQI categories (EPA breakpoints; colours tuned slightly for legibility)
-// ==========================================================================
-const AQI_LEVELS = [
-  {
-    max: 50,
-    label: "Good",
-    color: "#34b44a",
-    advice: "Air quality is satisfactory, and air pollution poses little or no risk.",
-  },
-  {
-    max: 100,
-    label: "Moderate",
-    color: "#f2cc0c",
-    advice: "Air quality is acceptable. Unusually sensitive people should consider limiting prolonged outdoor exertion.",
-  },
-  {
-    max: 150,
-    label: "Unhealthy for sensitive groups",
-    color: "#ff8a1f",
-    advice: "People with heart or lung disease, older adults, children and teens may experience health effects.",
-  },
-  {
-    max: 200,
-    label: "Unhealthy",
-    color: "#e8352e",
-    advice: "Some members of the general public may experience health effects; sensitive groups may be more seriously affected.",
-  },
-  {
-    max: 300,
-    label: "Very unhealthy",
-    color: "#8f3f97",
-    advice: "Health alert: the risk of health effects is increased for everyone.",
-  },
-  {
-    max: 500,
-    label: "Hazardous",
-    color: "#7e0023",
-    advice: "Health warning of emergency conditions: everyone is more likely to be affected.",
-  },
-];
-
-const UNKNOWN_LEVEL = { label: "Unknown", color: "#a0a8b5", advice: "No air quality reading is available here." };
-
-function aqiLevel(aqi) {
-  if (aqi == null) return UNKNOWN_LEVEL;
-  return AQI_LEVELS.find((level) => aqi <= level.max) || AQI_LEVELS[AQI_LEVELS.length - 1];
-}
-
 // Position (0–100%) on a scale where each category gets an equal-width segment.
 function aqiScalePosition(aqi) {
   const index = AQI_LEVELS.findIndex((level) => aqi <= level.max);
@@ -250,7 +201,7 @@ async function fetchAirQuality(lat, lon, label, { quiet = false, keepView = quie
     showOnMap(lat, lon, label, aqi, keepView);
   } catch (e) {
     console.error(e);
-    setHtml("aqiOut", emptyState("alert", `Couldn't load air quality (${e.message}).`));
+    showUnavailable("aqiOut", "Air quality data", e, () => fetchAirQuality(lat, lon, label, { keepView: true }));
   }
 }
 

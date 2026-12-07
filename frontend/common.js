@@ -99,6 +99,123 @@ function emptyState(iconName, message) {
   return `<div class="empty">${icon(iconName)}<p>${escapeHtml(message)}</p></div>`;
 }
 
+// A data source failed: say so in plain words, with a Try again button.
+// `target` is an element or its id; `retry` reruns the load (default: reload the page).
+function explainError(e) {
+  if (navigator.onLine === false) return "You're offline.";
+  const status = Number(String(e?.message || "").match(/HTTP (\d{3})/)?.[1]);
+  if (status === 429) return "The source is busy (too many requests).";
+  if (status >= 500) return "The source is down or under maintenance.";
+  if (e?.name === "TimeoutError" || e?.name === "AbortError") return "The source took too long to answer.";
+  if (e instanceof TypeError) return "The source couldn't be reached.";
+  return e?.message ? `The source sent something unexpected (${e.message}).` : "";
+}
+
+function showUnavailable(target, what, error, retry = () => window.location.reload()) {
+  const el = typeof target === "string" ? $(target) : target;
+  if (!el) return;
+  el.innerHTML = `<div class="empty is-error">${icon("alert")}
+    <p><strong>${escapeHtml(what)} ${/s$/.test(what) ? "are" : "is"} unavailable right now.</strong>
+    ${escapeHtml(explainError(error))} This usually clears up within a few minutes.</p>
+    <button type="button" class="btn btn-secondary">${icon("refresh")}Try again</button></div>`;
+  el.querySelector("button").addEventListener("click", () => {
+    el.innerHTML = emptyState("clock", "Trying again…");
+    retry();
+  });
+}
+
+
+// ==========================================================================
+// WMO weather codes -> label + icon
+// ==========================================================================
+const WEATHER_CODES = {
+  0: ["Clear sky", "clear"],
+  1: ["Mainly clear", "clear"],
+  2: ["Partly cloudy", "partly"],
+  3: ["Overcast", "cloud"],
+  45: ["Fog", "fog"],
+  48: ["Freezing fog", "fog"],
+  51: ["Light drizzle", "drizzle"],
+  53: ["Drizzle", "drizzle"],
+  55: ["Heavy drizzle", "drizzle"],
+  56: ["Freezing drizzle", "drizzle"],
+  57: ["Freezing drizzle", "drizzle"],
+  61: ["Light rain", "rain"],
+  63: ["Rain", "rain"],
+  65: ["Heavy rain", "rain"],
+  66: ["Freezing rain", "rain"],
+  67: ["Freezing rain", "rain"],
+  71: ["Light snow", "snow"],
+  73: ["Snow", "snow"],
+  75: ["Heavy snow", "snow"],
+  77: ["Snow grains", "snow"],
+  80: ["Light showers", "rain"],
+  81: ["Showers", "rain"],
+  82: ["Heavy showers", "rain"],
+  85: ["Snow showers", "snow"],
+  86: ["Heavy snow showers", "snow"],
+  95: ["Thunderstorm", "storm"],
+  96: ["Thunderstorm with hail", "storm"],
+  99: ["Thunderstorm with hail", "storm"],
+};
+
+function describeWeather(code, isDay = 1) {
+  const [label, kind] = WEATHER_CODES[code] || ["Unknown", "cloud"];
+  const iconName =
+    kind === "clear" ? (isDay ? "sun" : "moon") : kind === "partly" ? (isDay ? "cloud-sun" : "cloud-moon") : kind;
+  return { label, icon: iconName };
+}
+
+// ==========================================================================
+// US AQI categories (EPA breakpoints; colours tuned slightly for legibility)
+// ==========================================================================
+const AQI_LEVELS = [
+  {
+    max: 50,
+    label: "Good",
+    color: "#34b44a",
+    advice: "Air quality is satisfactory, and air pollution poses little or no risk.",
+  },
+  {
+    max: 100,
+    label: "Moderate",
+    color: "#f2cc0c",
+    advice: "Air quality is acceptable. Unusually sensitive people should consider limiting prolonged outdoor exertion.",
+  },
+  {
+    max: 150,
+    label: "Unhealthy for sensitive groups",
+    color: "#ff8a1f",
+    advice: "People with heart or lung disease, older adults, children and teens may experience health effects.",
+  },
+  {
+    max: 200,
+    label: "Unhealthy",
+    color: "#e8352e",
+    advice: "Some members of the general public may experience health effects; sensitive groups may be more seriously affected.",
+  },
+  {
+    max: 300,
+    label: "Very unhealthy",
+    color: "#8f3f97",
+    advice: "Health alert: the risk of health effects is increased for everyone.",
+  },
+  {
+    max: 500,
+    label: "Hazardous",
+    color: "#7e0023",
+    advice: "Health warning of emergency conditions: everyone is more likely to be affected.",
+  },
+];
+
+const UNKNOWN_LEVEL = { label: "Unknown", color: "#a0a8b5", advice: "No air quality reading is available here." };
+
+function aqiLevel(aqi) {
+  if (aqi == null) return UNKNOWN_LEVEL;
+  return AQI_LEVELS.find((level) => aqi <= level.max) || AQI_LEVELS[AQI_LEVELS.length - 1];
+}
+
+
 // ==========================================================================
 // Formatting
 // ==========================================================================
@@ -773,7 +890,7 @@ function setupPlaceActions() {
 }
 
 const GEOLOCATION_ERRORS = {
-  1: "Location permission was denied. Search for a city instead.",
+  1: "No location access, no problem: search for any city above to see its data.",
   2: "Your position couldn't be determined. Try searching for a city.",
   3: "Finding your location timed out. Try again or search for a city.",
 };
@@ -808,7 +925,7 @@ function setupLocationButton(onLocation) {
       },
       (err) => {
         button.disabled = false;
-        setLocationStatus(GEOLOCATION_ERRORS[err.code] || `Location error: ${err.message}`, true);
+        setLocationStatus(GEOLOCATION_ERRORS[err.code] || `Location error: ${err.message}`, err.code !== 1); // declining isn't an error
         console.error("Geolocation error:", err);
       },
       { enableHighAccuracy: false, timeout: 30000, maximumAge: 60000 }
@@ -1010,4 +1127,8 @@ async function autoLocate() {
     /* permissions API unavailable: just ask */
   }
   $("btnLocation")?.click();
+  // First-visit explainer, shown while the browser's permission prompt is open.
+  setLocationStatus(
+    "Welcome! Allow location access to see live data for where you are. Prefer not to? Search for any city above."
+  );
 }

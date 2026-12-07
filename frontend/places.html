@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Places · The Nerd Map</title>
+  <meta name="description" content="Current conditions, today's high and low, rain chance, air quality and alerts for every place you've saved, on one screen.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Nerd Map">
+  <meta property="og:title" content="My Places · The Nerd Map">
+  <meta property="og:description" content="Current conditions, today's high and low, rain chance, air quality and alerts for every place you've saved, on one screen.">
+  <meta property="og:url" content="https://redcan1.github.io/weatherwebsiteuioverhaul/places.html">
+  <meta property="og:image" content="https://redcan1.github.io/weatherwebsiteuioverhaul/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Nerd Map logo: live environmental data on one map">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#134b70" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e141c" media="(prefers-color-scheme: dark)">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+
+  <script src="common.js" defer></script>
+  <script src="notify-core.js" defer></script>
+  <script src="notify.js" defer></script>
+  <script src="places.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="The Nerd Map home">
+        <img src="thenerdmap.png" alt="The Nerd Map" width="141" height="62">
+      </a>
+      <nav class="tabs" aria-label="Sections">
+        <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
+        <a class="tab" href="places.html"><svg data-icon="star"></svg><span>My Places</span></a>
+        <a class="tab" href="severe.html"><svg data-icon="alert"></svg><span>Severe Weather</span></a>
+        <a class="tab" href="wildfires.html"><svg data-icon="flame"></svg><span>Wildfires</span></a>
+        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Quakes &amp; Volcanoes</span></a>
+        <a class="tab" href="water.html"><svg data-icon="droplets"></svg><span>Water</span></a>
+        <a class="tab" href="air.html"><svg data-icon="wind"></svg><span>Air</span></a>
+        <a class="tab" href="climate.html"><svg data-icon="thermometer"></svg><span>Climate</span></a>
+        <a class="tab" href="events.html"><svg data-icon="map"></svg><span>Natural Events</span></a>
+        <a class="tab" href="aurora.html"><svg data-icon="sun"></svg><span>Aurora</span></a>
+        <a class="tab" href="sky.html"><svg data-icon="moon"></svg><span>Sky</span></a>
+        <a class="tab" href="ocean.html"><svg data-icon="waves"></svg><span>Ocean</span></a>
+        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>Satellites</span></a>
+        <a class="tab" href="about.html"><svg data-icon="info"></svg><span>About</span></a>
+      </nav>
+      <a class="btn btn-secondary login-btn" href="login.html"><svg data-icon="user"></svg><span>Log in</span></a>
+    </div>
+  </header>
+
+  <main id="main" class="container page" tabindex="-1">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow"><span class="live-dot"></span>Your saved places</p>
+        <h1>My Places</h1>
+        <p class="lede">Every place you've saved, side by side: what it's like there now, today's high and low, the chance of rain, air quality and any active alerts. Save places with the Save place button on any tab.</p>
+      </div>
+      <div class="page-head-side">
+        <div class="units-toggle" role="group" aria-label="Units">
+          <button type="button" data-units="imperial" aria-label="Fahrenheit and imperial units">°F</button>
+          <button type="button" data-units="metric" aria-label="Celsius and metric units">°C</button>
+        </div>
+        <div class="sources">Data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> and the <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a></div>
+      </div>
+    </div>
+
+    <div class="places-layout">
+      <div id="locPanel">
+        <section class="panel" aria-labelledby="locHeading">
+          <div class="panel-head"><h2 id="locHeading">Location</h2></div>
+          <div class="search-field">
+            <svg data-icon="search"></svg>
+            <input id="cityInput" type="search" placeholder="Search for a city" autocomplete="off" aria-label="Search for a city">
+            <button id="btnCitySearch" class="btn btn-primary" type="button">Search</button>
+          </div>
+          <div id="cityResults" class="results" aria-live="polite"></div>
+          <div class="divider">or</div>
+          <button id="btnLocation" class="btn btn-secondary btn-block" type="button"><svg data-icon="navigation"></svg>Use my current location</button>
+          <div id="locCard" class="loc-card is-empty">
+            <svg data-icon="map-pin"></svg>
+            <div>
+              <div id="locName" class="loc-name">No location selected</div>
+              <div id="locResult" class="loc-meta">Search for a city or use your current location.</div>
+            </div>
+          </div>
+          <div class="loc-actions">
+            <button id="btnSavePlace" class="btn btn-ghost" type="button" aria-pressed="false" hidden><svg data-icon="star"></svg><span>Save place</span></button>
+            <button id="btnShare" class="btn btn-ghost" type="button" hidden><svg data-icon="share"></svg><span>Share</span></button>
+          </div>
+          <p id="locStatus" class="status" role="status" hidden></p>
+          <div id="savedPlaces" class="saved-places" hidden></div>
+        </section>
+      </div>
+      <section class="panel" aria-labelledby="placesHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="placesHeading">At a glance</h2>
+            <p class="panel-sub"><span id="placesCount"></span> <span id="placesUpdated"></span></p>
+          </div>
+        </div>
+        <div id="placesGrid" class="place-grid" aria-live="polite"><div class="empty"><svg data-icon="clock"></svg><p>Loading your places…</p></div></div>
+      </section>
+    </div>
+    <p class="updated">Alerts cover the US only. Opening a place makes it the location every tab shows.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>The Nerd Map · Live environmental data from public sources</span>
+      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, US Drought Monitor, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
+    </div>
+  </footer>
+</body>
+</html>

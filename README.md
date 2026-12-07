@@ -10,8 +10,10 @@ For a summary of the skills and data this project demonstrates, see [PROJECT_OVE
 
 - **°F / °C switch** in each page heading, above the data sources (stored in `localStorage`, applied by reloading). Pages read `UNIT` / `METRIC` from `common.js`.
 - **Personalized notifications** (Chrome): a bell button in the header opens per-alert settings. Weather (rain/snow chance, optional cold and heat limits), severe weather (warnings, watches or all), earthquakes (magnitude and distance) and wildfires (distance) are on by default; air quality, river flooding, aurora and volcanoes can be added. Checks run in the browser about every 10 minutes while a tab is open, and through periodic background sync when the site is installed as an app. No server: settings live in IndexedDB, alerts are deduplicated for 7 days and capped at 4 per check. `notify-core.js` holds the checks (shared with `sw.js`); `notify.js` holds the button and settings dialog.
-- **First-visit prompts**: with no saved location, pages ask for the visitor's location right away; after about a minute of use, the next click asks for notification permission (once only).
-- **Saved places**: save the current location and switch between up to 8 places from the Location panel.
+- **First-visit prompts**: with no saved location, pages ask for the visitor's location right away, with a short explainer in the Location panel; after about a minute of use, the next click asks for notification permission (once only).
+- **Saved places**: save the current location and switch between up to 8 places from the Location panel. The **My Places** tab shows them all side by side.
+- **Link previews**: every page has Open Graph and Twitter card tags with `og-image.jpg`. They need absolute URLs, so `SITE_URL` at the top of `tools/build_pages.sh` must match where the site is published (change it for a custom domain, then rebuild).
+- **Outage handling**: when a data source fails, `showUnavailable()` in `common.js` names the source, explains the likely cause (down, busy, unreachable, offline) and offers **Try again**. An offline banner appears under the header when the connection drops.
 - **Shareable links**: the URL carries `lat`, `lon`, `name` and `map=lat,lon,zoom`; **Share** copies it (or opens the phone share sheet).
 - **Auto-refresh**: each page re-fetches its data with `autoRefresh(task, minutes)` while the tab is visible (5 min for alerts and quakes, 10 for weather and radar, longer for slower sources).
 - **Dark mode** follows the system setting, including Esri's dark gray basemap.
@@ -28,6 +30,8 @@ For a summary of the skills and data this project demonstrates, see [PROJECT_OVE
 | `notify.js` | Header bell button, notification settings dialog, check schedule and the one-time permission prompt |
 | `vendor/` | Local copies of Leaflet, satellite.js and Astronomy Engine (no outside script hosts) |
 | `charts.js` | Small dependency-free SVG line and bar charts with hover tooltips, dashed reference lines, forecast sections and comparison series |
+| `places.html` + `places.js` | My Places: current conditions, high/low, rain chance, wind, humidity, AQI and US alerts for every saved place, from one Open-Meteo forecast call and one air-quality call |
+| `og-image.jpg` | 1200×630 link-preview image |
 | `index.html` + `weather.js` | Current conditions, 24-hour outlook, 7-day forecast, humidity chart, snow panel; radar and satellite (animated together) and regional humidity and snow-depth map layers |
 | `severe.html` + `severe.js` | NWS warnings, watches and advisories, local alert text, NHC storm tracks and cones, SPC Day 1 thunderstorm outlook |
 | `wildfires.html` + `wildfires.js` | Active US fire perimeters, largest fires, nearest fire |
@@ -42,7 +46,7 @@ For a summary of the skills and data this project demonstrates, see [PROJECT_OVE
 | `iss.html` + `iss.js` | Satellites: live position, ground track, footprint and passes over you for the ISS and six other satellites, plus an optional Starlink constellation layer (computed in the browser with satellite.js) |
 | `login.html` | Placeholder for a future login (says "Feature to be implemented"); linked from the header's Log in button |
 | `404.html` | Page-not-found screen that hosts serve for any missing URL (a `<base>` tag keeps its links working in subfolders) |
-| `about.html` | What the site is and where every piece of data comes from |
+| `about.html` | What the site is, where every piece of data comes from, and the privacy note (location, notifications, what's stored on the device) |
 
 The location a visitor picks is saved in `localStorage`, so every page opens on the same place.
 

@@ -15,6 +15,10 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../frontend"
 
 EXT='target="_blank" rel="noopener"'
 
+# Where the site is published: link previews (Open Graph) need absolute URLs.
+# Change this if the site moves to a custom domain.
+SITE_URL="https://redcan1.github.io/weatherwebsiteuioverhaul/"
+
 # page FILE TITLE DESCRIPTION SCRIPTS(space-separated, after common.js) USES_LEAFLET [EXTRA_HEAD]  < body
 page() {
   local file=$1 title=$2 desc=$3 scripts=$4 leaflet=$5 extra_head=${6:-}
@@ -24,6 +28,8 @@ page() {
   <script src="vendor/leaflet/leaflet.js" defer></script>
 '
   fi
+  local url="$SITE_URL$file"
+  [ "$file" = index.html ] && url="$SITE_URL"
   for s in $scripts; do script_tags+="  <script src=\"$s\" defer></script>
 "; done
 
@@ -35,6 +41,16 @@ page() {
 ${extra_head}  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$title · The Nerd Map</title>
   <meta name="description" content="$desc">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Nerd Map">
+  <meta property="og:title" content="$title · The Nerd Map">
+  <meta property="og:description" content="$desc">
+  <meta property="og:url" content="$url">
+  <meta property="og:image" content="${SITE_URL}og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Nerd Map logo: live environmental data on one map">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -59,6 +75,7 @@ ${script_tags}</head>
       </a>
       <nav class="tabs" aria-label="Sections">
         <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
+        <a class="tab" href="places.html"><svg data-icon="star"></svg><span>My Places</span></a>
         <a class="tab" href="severe.html"><svg data-icon="alert"></svg><span>Severe Weather</span></a>
         <a class="tab" href="wildfires.html"><svg data-icon="flame"></svg><span>Wildfires</span></a>
         <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Quakes &amp; Volcanoes</span></a>
@@ -790,6 +807,29 @@ $LOCATION_PANEL
 EOF
 
 # --------------------------------------------------------------------------
+# My Places (saved places dashboard)
+# --------------------------------------------------------------------------
+page places.html "My Places" "Current conditions, today's high and low, rain chance, air quality and alerts for every place you've saved, on one screen." "places.js" no <<EOF
+$(head_block "Your saved places" "My Places" "Every place you've saved, side by side: what it's like there now, today's high and low, the chance of rain, air quality and any active alerts. Save places with the Save place button on any tab." "$(src https://open-meteo.com/ Open-Meteo) and the $(src https://www.weather.gov/ "National Weather Service")")
+
+    <div class="places-layout">
+      <div id="locPanel">
+$LOCATION_PANEL
+      </div>
+      <section class="panel" aria-labelledby="placesHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="placesHeading">At a glance</h2>
+            <p class="panel-sub"><span id="placesCount"></span> <span id="placesUpdated"></span></p>
+          </div>
+        </div>
+        <div id="placesGrid" class="place-grid" aria-live="polite">$(empty clock "Loading your places…")</div>
+      </section>
+    </div>
+    <p class="updated">Alerts cover the US only. Opening a place makes it the location every tab shows.</p>
+EOF
+
+# --------------------------------------------------------------------------
 # Sky (sun, moon, planets, meteor showers)
 # --------------------------------------------------------------------------
 page sky.html "Sky" "Sunrise, sunset and twilight times, the moon phase, planets visible tonight, upcoming meteor showers and the day/night line." "charts.js vendor/astronomy.browser.min.js sky.js" yes <<EOF
@@ -939,6 +979,7 @@ page about.html "About" "What The Nerd Map is, where its data comes from and how
           <div class="panel-head"><h2 id="exploreHeading">What you can explore</h2></div>
           <div class="feature-grid">
 $(feature index.html cloud-sun Weather "Conditions, 24-hour and 7-day forecasts, humidity, snow, and radar, satellite, humidity and snow map layers.")
+$(feature places.html star "My Places" "Conditions, rain chance, air quality and alerts for all your saved places side by side.")
 $(feature wildfires.html flame Wildfires "Active US fire perimeters with size, containment and distance from you.")
 $(feature seismic.html activity "Quakes &amp; Volcanoes" "M2.5+ earthquakes worldwide, US volcano alert levels and tsunami alerts.")
 $(feature water.html droplets Water "River levels and flooding at US gauges, the river nearest you, and drought.")
@@ -994,8 +1035,31 @@ $(source_card map-pin https://leafletjs.com/ "Leaflet" "The open-source JavaScri
           </div>
         </section>
 
+        <section class="panel" id="privacy" aria-labelledby="privacyHeading">
+          <div class="panel-head">
+            <div>
+              <h2 id="privacyHeading">Privacy</h2>
+              <p class="panel-sub">The short version: everything stays in your browser. The Nerd Map has no server of its own, no accounts, no ads and no analytics.</p>
+            </div>
+          </div>
+          <div class="prose">
+            <h3>Your location</h3>
+            <p>On your first visit your browser asks whether to share your location. If you allow it, the coordinates are used only to fetch data for that spot and are saved in your browser so every tab opens on the same place. If you'd rather not, search for a city instead; nothing else changes.</p>
+            <p>To get readings, your browser sends the coordinates straight to the data services listed above (for example Open-Meteo or the National Weather Service), the same way any weather site works. They also appear in the page address so you can share a link; anyone you send a link to sees that place.</p>
+            <h3>Notifications</h3>
+            <p>After you've used the site for about a minute, Chrome may ask whether The Nerd Map can send notifications. Alerts are checked by your own browser against the public data services, using the alert settings you choose under the bell button. No list of subscribers exists anywhere, and you can turn alerts off from the bell or in your browser's site settings at any time.</p>
+            <h3>What's stored on your device</h3>
+            <ul>
+              <li>Your chosen location, saved places and °F/°C choice (browser local storage).</li>
+              <li>Notification settings and which alerts you've already been sent, so you aren't told twice (browser IndexedDB).</li>
+              <li>Recently viewed map tiles and data, so pages still open when you're offline (browser cache).</li>
+            </ul>
+            <p>None of it leaves your device. To remove it all, clear this site's data in your browser's settings (in Chrome: the icon left of the address bar, then <em>Site settings</em>, then <em>Delete data</em>).</p>
+          </div>
+        </section>
+
         <div class="row row-2" style="margin-top:0">
-          <div class="callout"><svg data-icon="shield"></svg><p><strong>Your location stays on your device.</strong> When you search for a city or share your location, it's saved in your browser so every page opens on the same place. Saved places and your °F/°C choice are stored the same way. Its coordinates are only sent to the services listed above, to fetch readings and map tiles, and they appear in the page address so you can share a link; anyone you send a link to sees that place. The Nerd Map has no accounts and no analytics.</p></div>
+          <div class="callout"><svg data-icon="shield"></svg><p><strong>Your location stays on your device.</strong> It's only sent to the public data services that supply the readings. See <a href="#privacy">Privacy</a> above for details.</p></div>
           <div class="callout warning"><svg data-icon="alert"></svg><p><strong>Not for emergency use.</strong> Data can be delayed, incomplete or based on models. For warnings and safety decisions, rely on official sources such as <a href="https://www.weather.gov/" $EXT>weather.gov</a>, <a href="https://www.airnow.gov/" $EXT>AirNow</a>, <a href="https://inciweb.wildfire.gov/" $EXT>InciWeb</a>, <a href="https://water.noaa.gov/" $EXT>water.noaa.gov</a> and the <a href="https://earthquake.usgs.gov/" $EXT>USGS</a>.</p></div>
         </div>
       </div>

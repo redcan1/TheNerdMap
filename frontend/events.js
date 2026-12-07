@@ -243,8 +243,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     setText("eventStatus", `Updated ${nowClock()}`);
   } catch (e) {
     console.error(e);
-    setText("eventStatus", `Couldn't load events (${e.message}).`);
-    setHtml("eventList", emptyState("alert", "NASA EONET is unavailable right now."));
+    setText("eventStatus", "Couldn't load events.");
+    showUnavailable("eventList", "NASA's event feed", e);
   }
 
   // Auto-refresh events every 30 minutes (EONET updates through the day).

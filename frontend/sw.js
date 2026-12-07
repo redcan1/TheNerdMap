@@ -12,14 +12,14 @@
 
 importScripts("notify-core.js"); // NerdNotify: personalised alert checks
 
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL_CACHE = `nerdmap-shell-${VERSION}`;
 const DATA_CACHE = `nerdmap-data-${VERSION}`;
 const TILE_CACHE = `nerdmap-tiles-${VERSION}`;
 const MAX_TILES = 800;
 const MAX_DATA = 150; // API responses kept for offline use (oldest dropped first)
 
-const PAGES = ["index.html", "severe.html", "wildfires.html", "seismic.html", "water.html", "air.html", "climate.html", "events.html", "aurora.html", "sky.html", "ocean.html", "iss.html", "about.html", "login.html"];
+const PAGES = ["index.html", "places.html", "severe.html", "wildfires.html", "seismic.html", "water.html", "air.html", "climate.html", "events.html", "aurora.html", "sky.html", "ocean.html", "iss.html", "about.html", "login.html"];
 const SHELL_FILES = [
   "./",
   ...PAGES,
@@ -27,6 +27,7 @@ const SHELL_FILES = [
   "common.js",
   "charts.js",
   "weather.js",
+  "places.js",
   "severe.js",
   "wildfires.js",
   "seismic.js",

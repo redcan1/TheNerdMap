@@ -207,8 +207,8 @@ async function loadAlerts() {
     setText("wxStatus", `Alerts updated ${nowClock()}`);
   } catch (e) {
     console.error(e);
-    setText("wxStatus", `Couldn't load alerts (${e.message}).`);
-    setHtml("alertTypes", emptyState("alert", "Alert data is unavailable right now."));
+    setText("wxStatus", "Couldn't load alerts.");
+    showUnavailable("alertTypes", "National Weather Service alerts", e, loadAlerts);
   }
 }
 
@@ -424,7 +424,7 @@ async function loadLocalAlerts(location) {
       .join("")}</div>`;
   } catch (e) {
     console.error(e);
-    box.innerHTML = emptyState("alert", `Couldn't check local alerts (${e.message}).`);
+    showUnavailable(box, "Local alerts", e, () => loadLocalAlerts(location));
   }
 }
 

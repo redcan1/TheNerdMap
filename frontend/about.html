@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About · The Nerd Map</title>
   <meta name="description" content="What The Nerd Map is, where its data comes from and how your location is used.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Nerd Map">
+  <meta property="og:title" content="About · The Nerd Map">
+  <meta property="og:description" content="What The Nerd Map is, where its data comes from and how your location is used.">
+  <meta property="og:url" content="https://redcan1.github.io/weatherwebsiteuioverhaul/about.html">
+  <meta property="og:image" content="https://redcan1.github.io/weatherwebsiteuioverhaul/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Nerd Map logo: live environmental data on one map">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -29,6 +39,7 @@
       </a>
       <nav class="tabs" aria-label="Sections">
         <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
+        <a class="tab" href="places.html"><svg data-icon="star"></svg><span>My Places</span></a>
         <a class="tab" href="severe.html"><svg data-icon="alert"></svg><span>Severe Weather</span></a>
         <a class="tab" href="wildfires.html"><svg data-icon="flame"></svg><span>Wildfires</span></a>
         <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Quakes &amp; Volcanoes</span></a>
@@ -61,6 +72,7 @@
           <div class="panel-head"><h2 id="exploreHeading">What you can explore</h2></div>
           <div class="feature-grid">
           <a class="feature" href="index.html"><svg data-icon="cloud-sun"></svg><h3>Weather</h3><p>Conditions, 24-hour and 7-day forecasts, humidity, snow, and radar, satellite, humidity and snow map layers.</p></a>
+          <a class="feature" href="places.html"><svg data-icon="star"></svg><h3>My Places</h3><p>Conditions, rain chance, air quality and alerts for all your saved places side by side.</p></a>
           <a class="feature" href="wildfires.html"><svg data-icon="flame"></svg><h3>Wildfires</h3><p>Active US fire perimeters with size, containment and distance from you.</p></a>
           <a class="feature" href="seismic.html"><svg data-icon="activity"></svg><h3>Quakes &amp; Volcanoes</h3><p>M2.5+ earthquakes worldwide, US volcano alert levels and tsunami alerts.</p></a>
           <a class="feature" href="water.html"><svg data-icon="droplets"></svg><h3>Water</h3><p>River levels and flooding at US gauges, the river nearest you, and drought.</p></a>
@@ -380,8 +392,31 @@
           </div>
         </section>
 
+        <section class="panel" id="privacy" aria-labelledby="privacyHeading">
+          <div class="panel-head">
+            <div>
+              <h2 id="privacyHeading">Privacy</h2>
+              <p class="panel-sub">The short version: everything stays in your browser. The Nerd Map has no server of its own, no accounts, no ads and no analytics.</p>
+            </div>
+          </div>
+          <div class="prose">
+            <h3>Your location</h3>
+            <p>On your first visit your browser asks whether to share your location. If you allow it, the coordinates are used only to fetch data for that spot and are saved in your browser so every tab opens on the same place. If you'd rather not, search for a city instead; nothing else changes.</p>
+            <p>To get readings, your browser sends the coordinates straight to the data services listed above (for example Open-Meteo or the National Weather Service), the same way any weather site works. They also appear in the page address so you can share a link; anyone you send a link to sees that place.</p>
+            <h3>Notifications</h3>
+            <p>After you've used the site for about a minute, Chrome may ask whether The Nerd Map can send notifications. Alerts are checked by your own browser against the public data services, using the alert settings you choose under the bell button. No list of subscribers exists anywhere, and you can turn alerts off from the bell or in your browser's site settings at any time.</p>
+            <h3>What's stored on your device</h3>
+            <ul>
+              <li>Your chosen location, saved places and °F/°C choice (browser local storage).</li>
+              <li>Notification settings and which alerts you've already been sent, so you aren't told twice (browser IndexedDB).</li>
+              <li>Recently viewed map tiles and data, so pages still open when you're offline (browser cache).</li>
+            </ul>
+            <p>None of it leaves your device. To remove it all, clear this site's data in your browser's settings (in Chrome: the icon left of the address bar, then <em>Site settings</em>, then <em>Delete data</em>).</p>
+          </div>
+        </section>
+
         <div class="row row-2" style="margin-top:0">
-          <div class="callout"><svg data-icon="shield"></svg><p><strong>Your location stays on your device.</strong> When you search for a city or share your location, it's saved in your browser so every page opens on the same place. Saved places and your °F/°C choice are stored the same way. Its coordinates are only sent to the services listed above, to fetch readings and map tiles, and they appear in the page address so you can share a link; anyone you send a link to sees that place. The Nerd Map has no accounts and no analytics.</p></div>
+          <div class="callout"><svg data-icon="shield"></svg><p><strong>Your location stays on your device.</strong> It's only sent to the public data services that supply the readings. See <a href="#privacy">Privacy</a> above for details.</p></div>
           <div class="callout warning"><svg data-icon="alert"></svg><p><strong>Not for emergency use.</strong> Data can be delayed, incomplete or based on models. For warnings and safety decisions, rely on official sources such as <a href="https://www.weather.gov/" target="_blank" rel="noopener">weather.gov</a>, <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow</a>, <a href="https://inciweb.wildfire.gov/" target="_blank" rel="noopener">InciWeb</a>, <a href="https://water.noaa.gov/" target="_blank" rel="noopener">water.noaa.gov</a> and the <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a>.</p></div>
         </div>
       </div>
