@@ -32,6 +32,7 @@ const ICONS = {
   gauge: '<path d="m12 14 4-4M3.34 19a10 10 0 1 1 17.32 0"/>',
   layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
   satellite: '<path d="M13 7 9 3 5 7l4 4M17 11l4 4-4 4-4-4M8 12l4 4 6-6-4-4ZM16 8l3-3M9 21a6 6 0 0 0-6-6"/>',
+  orbit: '<circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.94-15.42M13.5 2.1a10 10 0 0 0-9.84 15.42"/>',
   shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/>',
   map: '<path d="M14.1 6.03a2 2 0 0 0 1.79 0l3.66-1.83A1 1 0 0 1 21 5.1v12.28a1 1 0 0 1-.55.9l-4.56 2.28a2 2 0 0 1-1.79 0l-4.21-2.1a2 2 0 0 0-1.79 0l-3.66 1.83A1 1 0 0 1 3 19.38V7.1a1 1 0 0 1 .55-.9l4.56-2.28a2 2 0 0 1 1.79 0zM15 5.76v15M9 3.24v15"/>',
@@ -114,6 +115,7 @@ function emptyState(iconName, message) {
 // `target` is an element or its id; `retry` reruns the load (default: reload the page).
 function explainError(e) {
   if (navigator.onLine === false) return "You're offline.";
+  if (e?.userMessage) return e.userMessage; // a source-specific explanation
   const status = Number(String(e?.message || "").match(/HTTP (\d{3})/)?.[1]);
   if (status === 429) return "The source is busy (too many requests).";
   if (status >= 500) return "The source is down or under maintenance.";
@@ -127,7 +129,7 @@ function showUnavailable(target, what, error, retry = () => window.location.relo
   if (!el) return;
   el.innerHTML = `<div class="empty is-error">${icon("alert")}
     <p><strong>${escapeHtml(what)} ${/s$/.test(what) ? "are" : "is"} unavailable right now.</strong>
-    ${escapeHtml(explainError(error))} This usually clears up within a few minutes.</p>
+    ${escapeHtml(explainError(error))}${error?.userMessage ? "" : " This usually clears up within a few minutes."}</p>
     <button type="button" class="btn btn-secondary">${icon("refresh")}Try again</button></div>`;
   el.querySelector("button").addEventListener("click", () => {
     el.innerHTML = emptyState("clock", "Trying again…");

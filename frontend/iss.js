@@ -3,7 +3,7 @@
 //
 // Each satellite's orbit (a TLE from CelesTrak) is fetched once; position, ground
 // track and passes are then computed in the browser, so there's no polling of an
-// API. The optional Starlink layer propagates the whole constellation the same way.
+// API. The Starlink constellation has its own page (starlink.js).
 
 let map;
 let satrec = null;
@@ -16,7 +16,6 @@ let userLocation = null;
 let follow = true;
 let lastTrackAt = 0;
 let sat = null; // the selected entry of SATELLITES
-let starlink = { recs: null, layer: null, timer: null, loading: false };
 
 const EARTH_RADIUS_KM = 6371;
 const MIN_PASS_ELEVATION = 10; // degrees above the horizon
@@ -395,96 +394,6 @@ async function selectSatellite(next, { initial = false } = {}) {
 }
 
 // ==========================================================================
-// Starlink constellation (thousands of satellites, drawn on a canvas)
-// ==========================================================================
-// CelesTrak updates orbits every 2 hours and blocks clients that download the same
-// data more often, so keep the 1.7 MB file in the browser's cache for that long.
-const STARLINK_URL = "https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle";
-const STARLINK_CACHE = "nerdmap-starlink";
-
-async function starlinkText() {
-  const cache = window.caches ? await caches.open(STARLINK_CACHE).catch(() => null) : null;
-  const cached = await cache?.match(STARLINK_URL);
-  if (cached && Date.now() - Number(cached.headers.get("x-fetched-at")) < TLE_CACHE_MS) return cached.text();
-
-  try {
-    const res = await fetch(STARLINK_URL);
-    if (!res.ok) throw new Error(`CelesTrak HTTP ${res.status}`);
-    const text = await res.text();
-    cache?.put(STARLINK_URL, new Response(text, { headers: { "x-fetched-at": String(Date.now()) } }));
-    return text;
-  } catch (e) {
-    if (cached) return cached.text(); // stale beats nothing
-    throw e;
-  }
-}
-
-async function loadStarlink() {
-  const lines = (await starlinkText()).split(/\r?\n/).map((l) => l.trim());
-  const recs = [];
-  for (let i = 0; i + 2 < lines.length; i++) {
-    if (lines[i + 1]?.startsWith("1 ") && lines[i + 2]?.startsWith("2 ")) {
-      try {
-        recs.push({ name: lines[i], rec: satellite.twoline2satrec(lines[i + 1], lines[i + 2]) });
-      } catch {
-        /* skip a malformed element set */
-      }
-      i += 2;
-    }
-  }
-  return recs;
-}
-
-function drawStarlink() {
-  if (!starlink.recs || document.hidden) return;
-  const date = new Date();
-  const gmst = satellite.gstime(date);
-  const renderer = starlink.renderer || (starlink.renderer = L.canvas({ padding: 0.2 }));
-  const points = [];
-  for (const { rec } of starlink.recs) {
-    const pv = satellite.propagate(rec, date);
-    if (!pv.position) continue;
-    const geo = satellite.eciToGeodetic(pv.position, gmst);
-    points.push([satellite.degreesLat(geo.latitude), satellite.degreesLong(geo.longitude)]);
-  }
-  starlink.layer?.remove();
-  starlink.layer = L.layerGroup(
-    points.map((p) =>
-      L.circleMarker(p, { renderer, radius: 1.6, stroke: false, fillColor: "#6a4fd1", fillOpacity: 0.75, interactive: false })
-    )
-  ).addTo(map);
-  setText("starlinkNote", `${formatNumber(points.length)} Starlink satellites · positions every 10 s`);
-}
-
-async function setStarlink(on) {
-  clearInterval(starlink.timer);
-  starlink.timer = null;
-  if (!on) {
-    starlink.layer?.remove();
-    starlink.layer = null;
-    setText("starlinkNote", "");
-    return;
-  }
-  if (!starlink.recs) {
-    if (starlink.loading) return;
-    starlink.loading = true;
-    setText("starlinkNote", "Loading the Starlink constellation (about 1.7 MB)…");
-    try {
-      starlink.recs = await loadStarlink();
-    } catch (e) {
-      console.error(e);
-      setText("starlinkNote", `Starlink data is unavailable right now (${e.message}).`);
-      return;
-    } finally {
-      starlink.loading = false;
-    }
-    if (!$("toggleStarlink")?.checked) return; // switched off while loading
-  }
-  drawStarlink();
-  starlink.timer = setInterval(drawStarlink, 10000);
-}
-
-// ==========================================================================
 // Location + page setup
 // ==========================================================================
 function useLocation(location) {
@@ -526,7 +435,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const initial = pickInitialSatellite();
   if (select) select.value = initial.id;
   select?.addEventListener("change", () => selectSatellite(SATELLITES.find((x) => x.id === select.value) || SATELLITES[0]));
-  $("toggleStarlink")?.addEventListener("change", (e) => setStarlink(e.target.checked));
 
   await selectSatellite(initial, { initial: true });
   setInterval(() => satrec && updatePosition(), 1000);

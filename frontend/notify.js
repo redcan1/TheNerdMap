@@ -174,13 +174,14 @@
   function addButton() {
     const login = document.querySelector(".login-btn");
     if (!login || $("btnNotify")) return;
+    const places = document.querySelector(".places-btn"); // the bell sits just left of My Places
     const button = document.createElement("button");
     button.type = "button";
     button.id = "btnNotify";
     button.className = "btn btn-secondary notify-btn";
     button.innerHTML = icon("bell");
     button.addEventListener("click", openDialog);
-    login.before(button);
+    (places || login).before(button);
   }
 
   // ------------------------------------------------------------------------

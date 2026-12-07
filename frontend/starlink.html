@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ny1lqOgyQeXAk/M1YQGVUVVYPpQyotioFESjuIylzl8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Starlink · The Nerd Map</title>
+  <meta name="description" content="Every Starlink satellite in orbit, live: where they are now, which are above you, and how the constellation has grown.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Nerd Map">
+  <meta property="og:title" content="Starlink · The Nerd Map">
+  <meta property="og:description" content="Every Starlink satellite in orbit, live: where they are now, which are above you, and how the constellation has grown.">
+  <meta property="og:url" content="https://redcan1.github.io/TheNerdMap/starlink.html">
+  <meta property="og:image" content="https://redcan1.github.io/TheNerdMap/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Nerd Map logo: live environmental data on one map">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#134b70" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e141c" media="(prefers-color-scheme: dark)">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <link rel="stylesheet" href="style.css">
+
+  <script src="common.js" defer></script>
+  <script src="notify-core.js" defer></script>
+  <script src="notify.js" defer></script>
+  <script src="charts.js" defer></script>
+  <script src="vendor/satellite.min.js" defer></script>
+  <script src="starlink.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="The Nerd Map home">
+        <img src="thenerdmap.png" alt="The Nerd Map" width="141" height="62">
+      </a>
+      <nav class="tabs" aria-label="Sections">
+        <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
+        <a class="tab" href="severe.html"><svg data-icon="alert"></svg><span>Severe Weather</span></a>
+        <a class="tab" href="wildfires.html"><svg data-icon="flame"></svg><span>Wildfires</span></a>
+        <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Quakes &amp; Volcanoes</span></a>
+        <a class="tab" href="water.html"><svg data-icon="droplets"></svg><span>Water</span></a>
+        <a class="tab" href="air.html"><svg data-icon="wind"></svg><span>Air</span></a>
+        <a class="tab" href="climate.html"><svg data-icon="thermometer"></svg><span>Climate</span></a>
+        <a class="tab" href="events.html"><svg data-icon="map"></svg><span>Natural Events</span></a>
+        <a class="tab" href="aurora.html"><svg data-icon="sun"></svg><span>Aurora</span></a>
+        <a class="tab" href="sky.html"><svg data-icon="moon"></svg><span>Sky</span></a>
+        <a class="tab" href="ocean.html"><svg data-icon="waves"></svg><span>Ocean</span></a>
+        <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>Satellites</span></a>
+        <a class="tab" href="starlink.html"><svg data-icon="orbit"></svg><span>Starlink</span></a>
+        <a class="tab" href="about.html"><svg data-icon="info"></svg><span>About</span></a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-secondary places-btn" href="places.html" aria-label="My Places" title="My Places"><svg data-icon="star"></svg></a>
+        <a class="btn btn-secondary login-btn" href="login.html"><svg data-icon="user"></svg><span>Log in</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container page" tabindex="-1">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow"><span class="live-dot"></span>Live, updated every 10 seconds</p>
+        <h1>Starlink</h1>
+        <p class="lede">Every Starlink satellite in orbit, computed live in your browser from their published orbits: where they are now, which ones are above you, and how quickly the constellation has grown.</p>
+      </div>
+      <div class="page-head-side">
+        <div class="units-toggle" role="group" aria-label="Units">
+          <button type="button" data-units="imperial" aria-label="Fahrenheit and imperial units">°F</button>
+          <button type="button" data-units="metric" aria-label="Celsius and metric units">°C</button>
+        </div>
+        <div class="sources">Data from <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a></div>
+      </div>
+    </div>
+
+    <div id="starlinkStats" class="kpis" aria-live="off">
+      <div class="stat"><div class="stat-label">In orbit</div><div class="stat-value">—</div></div>
+      <div class="stat"><div class="stat-label">Above you now</div><div class="stat-value">—</div><div class="stat-note">Set a location to see</div></div>
+      <div class="stat"><div class="stat-label">Typical altitude</div><div class="stat-value">—</div></div>
+      <div class="stat"><div class="stat-label">Launched this year</div><div class="stat-value">—</div></div>
+    </div>
+
+    <div class="dashboard">
+      <div class="stack">
+        <section class="panel" aria-labelledby="locHeading">
+          <div class="panel-head"><h2 id="locHeading">Location</h2></div>
+          <div class="search-field">
+            <svg data-icon="search"></svg>
+            <input id="cityInput" type="search" placeholder="Search for a city" autocomplete="off" aria-label="Search for a city">
+            <button id="btnCitySearch" class="btn btn-primary" type="button">Search</button>
+          </div>
+          <div id="cityResults" class="results" aria-live="polite"></div>
+          <div class="divider">or</div>
+          <button id="btnLocation" class="btn btn-secondary btn-block" type="button"><svg data-icon="navigation"></svg>Use my current location</button>
+          <div id="locCard" class="loc-card is-empty">
+            <svg data-icon="map-pin"></svg>
+            <div>
+              <div id="locName" class="loc-name">No location selected</div>
+              <div id="locResult" class="loc-meta">Search for a city or use your current location.</div>
+            </div>
+          </div>
+          <div class="loc-actions">
+            <button id="btnSavePlace" class="btn btn-ghost" type="button" aria-pressed="false" hidden><svg data-icon="star"></svg><span>Save place</span></button>
+            <button id="btnShare" class="btn btn-ghost" type="button" hidden><svg data-icon="share"></svg><span>Share</span></button>
+          </div>
+          <p id="locStatus" class="status" role="status" hidden></p>
+          <div id="savedPlaces" class="saved-places" hidden></div>
+        </section>
+        <section class="panel" aria-labelledby="overheadHeading">
+          <div class="panel-head">
+            <div>
+              <h2 id="overheadHeading">Above you now</h2>
+              <p id="overheadSub" class="panel-sub">The highest Starlink satellites over your location</p>
+            </div>
+          </div>
+          <div id="overheadList"><div class="empty"><svg data-icon="map-pin"></svg><p>Choose a location to see which Starlink satellites are overhead.</p></div></div>
+        </section>
+      </div>
+
+      <section class="panel map-panel" aria-label="Starlink map">
+        <div id="map"></div>
+        <div class="map-overlay">
+          <div class="map-card">
+            <div class="map-card-title">Starlink constellation</div>
+            <div class="legend-row"><span class="swatch" style="background:#6a4fd1"></span>Starlink satellite</div>
+            <div class="legend-row"><span class="swatch" style="background:#e0702e"></span>Above you, 25° or higher</div>
+            <p id="starlinkNote" class="map-card-note">Loading…</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="row">
+      <section class="panel" aria-labelledby="launchHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="launchHeading">Growth of the constellation</h2>
+            <p class="panel-sub">Satellites still in orbit, by launch year</p>
+          </div>
+        </div>
+        <div id="launchChart"><div class="empty"><svg data-icon="clock"></svg><p>Loading launch history…</p></div></div>
+      </section>
+    </div>
+    <p class="updated">Positions come from CelesTrak's published orbits (refreshed every 2 hours) and are calculated in your browser with satellite.js. Starlink dishes connect to satellites at least about 25° above the horizon; satellites that have re-entered aren't counted.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>The Nerd Map · Live environmental data from public sources</span>
+      <span>Data: Open-Meteo, NOAA, NASA, USGS, NIFC, US Drought Monitor, RainViewer and CelesTrak · <a href="about.html">About the data</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -6,13 +6,13 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Satellite Tracker · The Nerd Map</title>
-  <meta name="description" content="Where the ISS, Tiangong, Hubble and other satellites are right now, their orbits, when they pass over you, and the Starlink constellation.">
+  <meta name="description" content="Where the ISS, Tiangong, Hubble and other satellites are right now, their orbits and when they pass over you.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Nerd Map">
   <meta property="og:title" content="Satellite Tracker · The Nerd Map">
-  <meta property="og:description" content="Where the ISS, Tiangong, Hubble and other satellites are right now, their orbits, when they pass over you, and the Starlink constellation.">
-  <meta property="og:url" content="https://redcan1.github.io/weatherwebsiteuioverhaul/iss.html">
-  <meta property="og:image" content="https://redcan1.github.io/weatherwebsiteuioverhaul/og-image.jpg">
+  <meta property="og:description" content="Where the ISS, Tiangong, Hubble and other satellites are right now, their orbits and when they pass over you.">
+  <meta property="og:url" content="https://redcan1.github.io/TheNerdMap/iss.html">
+  <meta property="og:image" content="https://redcan1.github.io/TheNerdMap/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The Nerd Map logo: live environmental data on one map">
@@ -45,7 +45,6 @@
       </a>
       <nav class="tabs" aria-label="Sections">
         <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
-        <a class="tab" href="places.html"><svg data-icon="star"></svg><span>My Places</span></a>
         <a class="tab" href="severe.html"><svg data-icon="alert"></svg><span>Severe Weather</span></a>
         <a class="tab" href="wildfires.html"><svg data-icon="flame"></svg><span>Wildfires</span></a>
         <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Quakes &amp; Volcanoes</span></a>
@@ -57,9 +56,13 @@
         <a class="tab" href="sky.html"><svg data-icon="moon"></svg><span>Sky</span></a>
         <a class="tab" href="ocean.html"><svg data-icon="waves"></svg><span>Ocean</span></a>
         <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>Satellites</span></a>
+        <a class="tab" href="starlink.html"><svg data-icon="orbit"></svg><span>Starlink</span></a>
         <a class="tab" href="about.html"><svg data-icon="info"></svg><span>About</span></a>
       </nav>
-      <a class="btn btn-secondary login-btn" href="login.html"><svg data-icon="user"></svg><span>Log in</span></a>
+      <div class="header-actions">
+        <a class="btn btn-secondary places-btn" href="places.html" aria-label="My Places" title="My Places"><svg data-icon="star"></svg></a>
+        <a class="btn btn-secondary login-btn" href="login.html"><svg data-icon="user"></svg><span>Log in</span></a>
+      </div>
     </div>
   </header>
 
@@ -68,7 +71,7 @@
       <div>
         <p class="eyebrow"><span class="live-dot"></span>Live, updated every second</p>
         <h1>Satellite tracker</h1>
-        <p class="lede">Where the International Space Station and other satellites are right now, where they're heading, when you can see them pass over your location, and the whole Starlink constellation.</p>
+        <p class="lede">Where the International Space Station and other satellites are right now, where they're heading, and when you can see them pass over your location.</p>
       </div>
       <div class="page-head-side">
         <div class="units-toggle" role="group" aria-label="Units">
@@ -131,8 +134,6 @@
             <label class="select-field"><span class="visually-hidden">Satellite</span><select id="satSelect" aria-label="Satellite to track"></select></label>
             <p id="satAbout" class="map-card-note"></p>
             <label class="switch"><input type="checkbox" id="toggleFollow" checked> <span id="followLabel">Follow the ISS</span></label>
-            <label class="switch"><input type="checkbox" id="toggleStarlink"> Starlink constellation</label>
-            <p id="starlinkNote" class="map-card-note"></p>
             <div class="legend-row" style="margin-top:10px"><span class="swatch" style="background:#c0612a"></span>Next 95 minutes</div>
             <div class="legend-row"><span class="swatch" style="background:#5b8fc4"></span>Last 45 minutes</div>
             <div class="legend-row"><span class="swatch" style="background:rgba(192,97,42,.15);box-shadow:inset 0 0 0 1px #c0612a"></span><span id="seeLabel">Can see the ISS now</span></div>

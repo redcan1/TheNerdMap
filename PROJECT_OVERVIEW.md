@@ -35,7 +35,7 @@ The Nerd Map is a dependency-light, installable web app that turns more than twe
 - **Disciplined scope decisions.** The Traffic and Crime tabs were dropped because their sources require API keys, and flights and live lightning were left out because no free source allows browser access. The project is deliberately keyless and free to host.
 
 ### Domain and numerical work
-- **Orbital mechanics in the browser.** Satellite positions, ground tracks and passes over the user are computed from orbital elements (TLE) with satellite.js (SGP4), not fetched ready-made.
+- **Orbital mechanics in the browser.** Satellite positions, ground tracks and passes over the user are computed from orbital elements (TLE) with satellite.js (SGP4), not fetched ready-made. The Starlink tab propagates about 10,000 satellites every 10 seconds, reusing one canvas marker per satellite, and works out which are above the visitor and high enough for a dish.
 - **Astronomy in the browser.** Sun, moon and planet rise and set times, twilight, moon phases and planet visibility come from astronomy-engine. The day/night line is drawn by solving for the latitude where the sun sits at 0°, −6°, −12° and −18° on each meridian.
 - **Climate statistics.** From about 28,000 days of ERA5 data per location, the Climate page computes smoothed 1991–2020 daily normals, records for each calendar date, annual means and a least-squares warming trend.
 - **Spatial lookups.** The app finds the nearest tide station, river gauge, fire, earthquake or alert to the user, looks up the drought category at a point, and handles unit conversion between °F/°C and imperial/metric.
@@ -80,7 +80,7 @@ This covers a mix of formats and protocols: plain JSON REST APIs, ArcGIS feature
 | Notifications | `frontend/notify-core.js`, `frontend/notify.js` |
 | Raster layers and animation | `frontend/weather.js` |
 | GIS polygon and track data | `frontend/severe.js`, `frontend/wildfires.js`, `frontend/water.js` |
-| Orbital computation | `frontend/iss.js` |
+| Orbital computation | `frontend/iss.js`, `frontend/starlink.js` |
 | Astronomy and the day/night line | `frontend/sky.js` |
 | Climate statistics | `frontend/climate.js` |
 | Page generation | `tools/build_pages.sh` |

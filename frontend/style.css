@@ -214,7 +214,7 @@ a {
   /* The header spans the whole window: the logo sits at the far left and the
      Log in button is pinned to the far right, with room reserved for it so the
      tabs never run underneath. */
-  --login-reserve: 196px; /* Log in + the notification bell */
+  --login-reserve: 252px; /* bell + My Places + Log in */
   display: flex;
   align-items: center;
   gap: 24px;
@@ -283,10 +283,31 @@ a {
 }
 
 /* Log in button: pinned to the very top-right corner of the window. */
-.login-btn {
+/* Bell, My Places and Log in share one row pinned to the top-right corner. */
+.header-actions {
   position: absolute;
-  top: 18px; /* centers the 36px button in the 72px header */
+  top: 18px; /* centers the 36px buttons in the 72px header */
   right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.places-btn,
+.notify-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  justify-content: center;
+}
+
+.places-btn .icon,
+.notify-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.login-btn {
   height: 36px;
   padding: 0 14px;
   text-decoration: none;
@@ -312,10 +333,6 @@ a {
     gap: 4px 24px;
     padding-block: 8px 6px;
     padding-right: 0;
-  }
-
-  .login-btn {
-    top: 21px; /* level with the logo row */
   }
 
   .tabs {
@@ -1860,10 +1877,6 @@ body.map-fullscreen-open {
     height: 44px;
   }
 
-  .login-btn {
-    top: 12px; /* level with the smaller logo */
-  }
-
   .tabs {
     width: 100%;
     margin-left: 0;
@@ -2266,34 +2279,19 @@ main:focus {
 /* ==========================================================================
    Notifications: bell button (left of Log in) and settings dialog
    ========================================================================== */
-.notify-btn {
-  position: absolute;
-  top: 18px;
-  right: 136px; /* just left of the Log in button */
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  justify-content: center;
-}
-
-.notify-btn .icon {
-  width: 18px;
-  height: 18px;
-}
-
 .notify-btn.is-on {
   border-color: var(--series-1);
   color: var(--series-text);
 }
 
 @media (max-width: 1160px) {
-  .notify-btn {
-    top: 21px;
+  .header-actions {
+    top: 21px; /* level with the logo row */
   }
 }
 
 @media (max-width: 760px) {
-  .notify-btn {
+  .header-actions {
     top: 12px;
   }
 }

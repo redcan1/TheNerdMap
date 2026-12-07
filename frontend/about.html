@@ -11,8 +11,8 @@
   <meta property="og:site_name" content="The Nerd Map">
   <meta property="og:title" content="About · The Nerd Map">
   <meta property="og:description" content="What The Nerd Map is, where its data comes from and how your location is used.">
-  <meta property="og:url" content="https://redcan1.github.io/weatherwebsiteuioverhaul/about.html">
-  <meta property="og:image" content="https://redcan1.github.io/weatherwebsiteuioverhaul/og-image.jpg">
+  <meta property="og:url" content="https://redcan1.github.io/TheNerdMap/about.html">
+  <meta property="og:image" content="https://redcan1.github.io/TheNerdMap/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The Nerd Map logo: live environmental data on one map">
@@ -41,7 +41,6 @@
       </a>
       <nav class="tabs" aria-label="Sections">
         <a class="tab" href="index.html"><svg data-icon="cloud-sun"></svg><span>Weather</span></a>
-        <a class="tab" href="places.html"><svg data-icon="star"></svg><span>My Places</span></a>
         <a class="tab" href="severe.html"><svg data-icon="alert"></svg><span>Severe Weather</span></a>
         <a class="tab" href="wildfires.html"><svg data-icon="flame"></svg><span>Wildfires</span></a>
         <a class="tab" href="seismic.html"><svg data-icon="activity"></svg><span>Quakes &amp; Volcanoes</span></a>
@@ -53,9 +52,13 @@
         <a class="tab" href="sky.html"><svg data-icon="moon"></svg><span>Sky</span></a>
         <a class="tab" href="ocean.html"><svg data-icon="waves"></svg><span>Ocean</span></a>
         <a class="tab" href="iss.html"><svg data-icon="satellite"></svg><span>Satellites</span></a>
+        <a class="tab" href="starlink.html"><svg data-icon="orbit"></svg><span>Starlink</span></a>
         <a class="tab" href="about.html"><svg data-icon="info"></svg><span>About</span></a>
       </nav>
-      <a class="btn btn-secondary login-btn" href="login.html"><svg data-icon="user"></svg><span>Log in</span></a>
+      <div class="header-actions">
+        <a class="btn btn-secondary places-btn" href="places.html" aria-label="My Places" title="My Places"><svg data-icon="star"></svg></a>
+        <a class="btn btn-secondary login-btn" href="login.html"><svg data-icon="user"></svg><span>Log in</span></a>
+      </div>
     </div>
   </header>
 
@@ -85,7 +88,8 @@
           <a class="feature" href="aurora.html"><svg data-icon="sun"></svg><h3>Aurora</h3><p>Where the northern lights may be visible, plus the Kp forecast.</p></a>
           <a class="feature" href="sky.html"><svg data-icon="moon"></svg><h3>Sky</h3><p>Sun and twilight times, moon phase, planets tonight, meteor showers and the day/night line.</p></a>
           <a class="feature" href="ocean.html"><svg data-icon="waves"></svg><h3>Ocean</h3><p>Tide times from the nearest NOAA station, plus waves and sea temperature.</p></a>
-          <a class="feature" href="iss.html"><svg data-icon="satellite"></svg><h3>Satellites</h3><p>Where the ISS, Hubble and other satellites are now, when they pass over you, and Starlink.</p></a>
+          <a class="feature" href="iss.html"><svg data-icon="satellite"></svg><h3>Satellites</h3><p>Where the ISS, Hubble and other satellites are now and when they pass over you.</p></a>
+          <a class="feature" href="starlink.html"><svg data-icon="orbit"></svg><h3>Starlink</h3><p>Every Starlink satellite live, which ones are above you now, and the constellation's growth.</p></a>
           </div>
         </section>
 
@@ -247,7 +251,7 @@
               <h3><a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a></h3>
               <p>Current orbital elements (two-line element sets) for the ISS, the other tracked satellites and the Starlink constellation. Positions, ground tracks and passes are then computed in your browser with the open-source satellite.js library (SGP4). wheretheiss.at is a backup source for the ISS.</p>
               <ul class="source-facts">
-                <li><strong>Used on:</strong> Satellites</li>
+                <li><strong>Used on:</strong> Satellites, Starlink</li>
                 <li><strong>Coverage:</strong> Worldwide</li>
                 <li><strong>Updates:</strong> Orbit data a few times a day; positions every second</li>
               </ul>
